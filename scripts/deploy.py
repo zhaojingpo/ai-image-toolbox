@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""部署到 Cloudflare Worker ai-image-toolbox：HTML gzip+base64 内嵌（避免命令行长度限制），含 ISNet 模型代理路由。"""
+import gzip, base64, pathlib, json, subprocess, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+html = (root / 'public/index.html').read_bytes()
+gz = base64.b64encode(gzip.compress(html, 9)).decode()
+worker = """const HTML_GZ_B64 = "__GZ__";
+const IMGLY_UPSTREAM = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';
+let htmlCache = null;
+async function getHtml() {
+  if (htmlCache) return htmlCache;
+  const bin = atob(HTML_GZ_B64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  htmlCache = await new Response(stream).text();
+  return htmlCache;
+}
+export default { async fetch(request) {
+  const url = new URL(request.url);
+  if (url.pathname.startsWith('/proxy/imgly/')) {
+    const upstream = IMGLY_UPSTREAM + url.pathname.slice('/proxy/imgly/'.length);
+    const resp = await fetch(upstream, {cf:{cacheEverything:true, cacheTtl:31536000}});
+    const headers = new Headers(resp.headers);
+    headers.set('Access-Control-Allow-Origin','*');
+    headers.set('Cache-Control','public, max-age=31536000, immutable');
+    headers.set('Cross-Origin-Resource-Policy','cross-origin');
+    return new Response(resp.body, {status: resp.status, headers});
+  }
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not Found', {status:404});
+  return new Response(await getHtml(), {headers: {'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless'}});
+} };
+""".replace('__GZ__', gz)
+code = """
+async () => {
+  const worker = %s;
+  const metadata = { main_module: "worker.js", compatibility_date: "2025-01-01" };
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(metadata)], {type:"application/json"}));
+  form.append("worker.js", new Blob([worker], {type:"application/javascript+module"}), "worker.js");
+  const up = await cloudflare.request({method:"PUT", path:`/accounts/${accountId}/workers/scripts/ai-image-toolbox`, body:form});
+  return {uploaded: up.success, modified_on: up.result && up.result.modified_on};
+}
+""" % json.dumps(worker)
+r = subprocess.run(['/opt/hatch/bin/cloudflare', 'execute', '--arguments-json', json.dumps({"code": code})],
+                   capture_output=True, text=True, timeout=120)
+print(r.stdout[-800:]); print(r.stderr[-300:])
+sys.exit(r.returncode)
