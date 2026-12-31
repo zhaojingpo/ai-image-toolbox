@@ -830,11 +830,12 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
 
   <!-- 22 临时邮箱 -->
   <section class="panel" id="panel-tempmail">
-    <div class="panel-head"><h2>临时<span class="grad">邮箱</span></h2><span class="chip">@19860213.xyz</span>
-      <p>用本站域名生成临时邮箱，接收注册邮件和验证码。邮件保留 24 小时后自动删除。知道地址的人都能看到收件箱，请勿用于重要账号。</p></div>
+    <div class="panel-head"><h2>临时<span class="grad">邮箱</span></h2><span class="chip">12 个域名可选</span>
+      <p>用你的域名生成临时邮箱，接收注册邮件和验证码，可在下方切换域名。邮件保留 24 小时后自动删除。知道地址的人都能看到收件箱，请勿用于重要账号。回复发信目前仅 19860213.xyz 开通（Resend 免费版限 1 个发信域名），其余域名可正常收信。</p></div>
     <div class="controls">
       <label class="field" style="flex:1;min-width:280px">你的临时邮箱<input type="text" id="tempmail-addr" readonly></label>
-      <label class="field" style="flex:1;min-width:220px">自定义前缀<input type="text" id="tempmail-custom" placeholder="如：zhangsan（@19860213.xyz）"></label>
+      <label class="field" style="flex:1;min-width:220px">自定义前缀<input type="text" id="tempmail-custom" placeholder="如：zhangsan"></label>
+      <label class="field" style="min-width:200px">域名<select id="tempmail-domain"><option value="19860213.xyz">@19860213.xyz</option><option value="19wu.eu.cc">@19wu.eu.cc</option><option value="aistore.eu.cc">@aistore.eu.cc</option><option value="cppm.qzz.io">@cppm.qzz.io</option><option value="docker.qzz.io">@docker.qzz.io</option><option value="istoreos.eu.cc">@istoreos.eu.cc</option><option value="linco.eu.cc">@linco.eu.cc</option><option value="medsap.eu.cc">@medsap.eu.cc</option><option value="openal.qzz.io">@openal.qzz.io</option><option value="rejoin.eu.cc">@rejoin.eu.cc</option><option value="scm.qzz.io">@scm.qzz.io</option><option value="solar.qzz.io">@solar.qzz.io</option></select></label>
     </div>
     <div class="actions">
       <button class="btn" id="tempmail-copy">📋 复制地址</button>
@@ -3162,10 +3163,11 @@ idgenGenerate();
 
 /* ===== 临时邮箱 ===== */
 const tempmail={addr:localStorage.getItem("temp-mail-addr")||"",timer:null};
+function tempmailDomain(){return document.getElementById("tempmail-domain").value}
 function tempmailNew(){
  const chars="abcdefghjkmnpqrstuvwxyz23456789";
  let name="";for(let i=0;i<10;i++)name+=chars[Math.floor(Math.random()*chars.length)];
- tempmail.addr=name+"@19860213.xyz";
+ tempmail.addr=name+"@"+tempmailDomain();
  localStorage.setItem("temp-mail-addr",tempmail.addr);
  tempmailRender([]);
  $("#tempmail-meta").textContent="新邮箱已生成 ✅ 邮件保留 24 小时";
@@ -3208,7 +3210,7 @@ $("#tempmail-new").onclick=()=>{tempmailNew();tempmailRefresh()};
 $("#tempmail-use-custom").onclick=()=>{
  const prefix=$("#tempmail-custom").value.trim().toLowerCase().replace(/@.*$/,"");
  if(!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(prefix)){toast("前缀只能用小写字母、数字、点、下划线、横线，2-31位");return}
- tempmail.addr=prefix+"@19860213.xyz";
+ tempmail.addr=prefix+"@"+tempmailDomain();
  localStorage.setItem("temp-mail-addr",tempmail.addr);
  tempmailRender([]);tempmailRefresh();
  $("#tempmail-meta").textContent="已切换到自定义邮箱 ✅";
@@ -3248,6 +3250,8 @@ $("#tempmail-clear").onclick=async()=>{
  await fetch("/api/mail?box="+encodeURIComponent(tempmail.addr),{method:"POST"});
  tempmailRender([]);toast("🧹 收件箱已清空");
 };
+(function(){const sel=document.getElementById("tempmail-domain");const cur=(tempmail.addr.split("@")[1]||"");if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+sel.onchange=()=>{const prefix=(tempmail.addr.split("@")[0]||"").trim();if(prefix){tempmail.addr=prefix+"@"+sel.value;localStorage.setItem("temp-mail-addr",tempmail.addr);tempmailRender([]);tempmailRefresh();document.getElementById("tempmail-meta").textContent="已切换域名 ✅ "+tempmail.addr;toast("🌐 已切换到 "+tempmail.addr)}else tempmailNew()};})();
 if(!tempmail.addr)tempmailNew();else tempmailRender([]);
 tempmailRefresh();
 tempmail.timer=setInterval(()=>{if(currentTool==="tempmail")tempmailRefresh()},10000);

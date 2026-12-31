@@ -160,8 +160,9 @@ export default {
       const from = (body.from||'').toLowerCase().trim();
       const toRaw = (body.to||'').trim();
       const toMatch = toRaw.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-      if (!/^[a-z0-9._-]{2,64}@19860213\.xyz$/.test(from) || !toMatch || !body.text)
+      if (!/^[a-z0-9._-]{2,64}@(19860213\.xyz|19wu\.eu\.cc|aistore\.eu\.cc|cppm\.qzz\.io|docker\.qzz\.io|istoreos\.eu\.cc|linco\.eu\.cc|medsap\.eu\.cc|openal\.qzz\.io|rejoin\.eu\.cc|scm\.qzz\.io|solar\.qzz\.io)$/.test(from) || !toMatch || !body.text)
         return Response.json({error:'bad_params', message:'参数不正确'}, {status:400});
+      if (!from.endsWith('@19860213.xyz')) return Response.json({error:'domain_not_verified', message:'该域名暂未开通发信（Resend 免费版只验证了 19860213.xyz），回复请切换到 19860213.xyz 邮箱'}, {status:400});
       const r = await fetch('https://api.resend.com/emails', {method:'POST',
         headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
         body: JSON.stringify({from, to:[toMatch[0]], subject:(body.subject||'Re:').slice(0,200), text:String(body.text).slice(0,10000)})});
@@ -171,7 +172,7 @@ export default {
     }
     if (url.pathname === '/api/mail') {
       const box = (url.searchParams.get('box')||'').toLowerCase().trim();
-      if (!/^[a-z0-9._-]{3,64}@19860213\.xyz$/.test(box))
+      if (!/^[a-z0-9._-]{3,64}@(19860213\.xyz|19wu\.eu\.cc|aistore\.eu\.cc|cppm\.qzz\.io|docker\.qzz\.io|istoreos\.eu\.cc|linco\.eu\.cc|medsap\.eu\.cc|openal\.qzz\.io|rejoin\.eu\.cc|scm\.qzz\.io|solar\.qzz\.io)$/.test(box))
         return Response.json({error:'bad_box', message:'邮箱地址不正确'}, {status:400});
       if (!env.TEMP_MAIL) return Response.json({error:'not_configured'}, {status:501});
       if (request.method === 'POST') { // 清空
