@@ -542,8 +542,12 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
       <button class="btn" id="tts-play">▶ 开始朗读</button>
       <button class="btn ghost" id="tts-pause" disabled>⏸ 暂停</button>
       <button class="btn ghost" id="tts-stop" disabled>⏹ 停止</button>
+      <button class="btn" id="tts-ai">🤖 AI 神经语音生成</button>
+      <button class="btn green" id="tts-ai-download" disabled>⬇ 下载 WAV</button>
       <span class="meta" id="tts-meta"></span>
     </div>
+    <div class="progress" id="tts-progress"><i></i></div>
+    <div id="tts-audio" style="margin-top:12px"></div>
 
     <div class="clone-box" id="clone-box">
       <h3>🎙️ 语音克隆（轻量版）</h3>
@@ -559,7 +563,7 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
       </div>
       <div id="clone-audio" style="margin-top:12px"></div>
     </div>
-    <p class="tip">💡 小技巧：语音列表来自你的设备系统，手机/电脑装的中文语音越多选择越多；克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
+    <p class="tip">💡 小技巧：语音列表来自你的设备系统；如果当前浏览器没有系统语音（如某些内置浏览器），点「🤖 AI 神经语音生成」用 Piper 中文模型本地合成，还能下载 WAV（首次下载约 48MB，走国内镜像，之后缓存）。克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
   </section>
 
   <section class="features">
@@ -884,7 +888,7 @@ const AI_INFO={
    "等有轻量本地模型了再升级这个工具"]},
  tts:{title:"🗣️ 开启语音克隆分析？",available:true,points:[
    "🎙️ 上传或录制一段 5–30 秒参考语音，本地分析<b>音高、语速、音色</b>生成克隆档案",
-   "⬇️ <b>不用下载模型</b>，分析在浏览器本地完成，语音不上传",
+   "⬇️ 克隆分析<b>不用下载模型</b>；AI 神经语音生成首次下载 Piper 中文模型约 48MB（走 hf-mirror 国内镜像，之后缓存）",
    "✨ 朗读时自动匹配接近的音高、语速和系统音色",
    "📌 这是轻量音色匹配克隆；真神经克隆模型约 1.5GB 且需电脑显卡，不适合手机/大陆网络"]},
  ico:{title:"🎯 ICO 图标不需要真 AI",available:false,points:[
@@ -2005,6 +2009,60 @@ $("#clone-clear").onclick=()=>{
  $("#clone-apply").disabled=true;$("#clone-clear").disabled=true;
  $("#clone-audio").innerHTML="";
  $("#clone-meta").textContent="已清除克隆档案，恢复默认音色";
+};
+
+
+/* AI 神经语音：Piper 中文模型本地合成（无系统语音时的兜底，可下载 WAV） */
+let piperModule=null,ttsAiBlob=null;
+$("#tts-ai").onclick=async()=>{
+ const text=$("#tts-text").value.trim();
+ if(!text){toast("先输入要朗读的文字");return}
+ if(text.length>500){toast("AI 神经语音单次建议 500 字以内，长文本请分段生成");return}
+ $("#tts-ai").disabled=true;$("#tts-ai-download").disabled=true;
+ const progress=(msg,pct)=>{$("#tts-meta").textContent=msg;setProgress("#tts-progress",pct)};
+ // 大陆优化：模型下载改走 hf-mirror
+ const originalFetch=window.fetch;
+ window.fetch=(input,init)=>{
+   const url=typeof input==="string"?input:(input&&input.url)||"";
+   if(url.startsWith("https://huggingface.co/")){
+     const mirrored=url.replace("https://huggingface.co/","https://hf-mirror.com/");
+     return originalFetch(mirrored,init);
+   }
+   return originalFetch(input,init);
+ };
+ try{
+   if(!piperModule){
+     progress("正在加载 AI 语音引擎…",10);
+     piperModule=await importWithFallback("/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm");
+   }
+   progress("正在生成 AI 语音（首次需下载模型约 48MB）…",25);
+   const wav=await piperModule.predict(
+     {text,voiceId:"zh_CN-huayan-x_low"},
+     p=>{
+       if(p&&p.total)progress(`首次下载 AI 语音模型 ${Math.round(p.loaded/p.total*100)}%（之后缓存本地）`,25+p.loaded/p.total*55);
+     });
+   ttsAiBlob=wav;
+   const box=$("#tts-audio");box.innerHTML="";
+   const audio=document.createElement("audio");
+   audio.src=URL.createObjectURL(wav);audio.controls=true;audio.style.width="100%";
+   audio.playbackRate=+$("#tts-rate").value;
+   box.appendChild(audio);
+   audio.play().catch(()=>{});
+   setProgress("#tts-progress",100);
+   setTimeout(()=>setProgress("#tts-progress",null),600);
+   $("#tts-ai-download").disabled=false;
+   $("#tts-meta").innerHTML=`AI 语音生成完成 ✅ WAV · ${fmtSize(wav.size)}，可播放或下载${tts.clone?"（已应用克隆语速）":""}`;
+ }catch(e){
+   console.warn(e);setProgress("#tts-progress",null);
+   $("#tts-meta").textContent="⚠️ AI 语音生成失败："+(e.message||e)+"。可重试，或用系统语音朗读";
+   toast("AI 语音生成失败，看下方说明");
+ }finally{
+   window.fetch=originalFetch;
+   $("#tts-ai").disabled=false;
+ }
+};
+$("#tts-ai-download").onclick=()=>{
+ if(ttsAiBlob)downloadBlob(ttsAiBlob,"语音合成.wav");
 };
 
 /* 初始化 */
