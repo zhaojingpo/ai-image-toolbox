@@ -2080,10 +2080,21 @@ $("#clone-record").onclick=async()=>{
  }catch(e){console.warn(e);toast("无法使用麦克风，请检查浏览器权限，或上传语音文件")}
 };
 $("#clone-apply").onclick=ttsSpeak;
+function clonePasscode(force){
+ let code=localStorage.getItem("clone-passcode")||"";
+ if(!code||force){
+   code=(prompt("🔐 克隆功能需要访问口令（输一次会记住）：")||"").trim();
+   if(code)localStorage.setItem("clone-passcode",code);
+ }
+ return code;
+}
+function cloneHeaders(extra){
+ return Object.assign({"X-Clone-Passcode":clonePasscode(false)},extra||{});
+}
 let cloneNeuralBlob=null;
 async function loadCloneArchive(selectUri){
  try{
-   const resp=await fetch("/api/clone-voices");
+   const resp=await fetch("/api/clone-voices",{headers:cloneHeaders()});
    if(!resp.ok)return;
    const data=await resp.json();
    const sel=$("#clone-archive"),prev=selectUri||sel.value;
@@ -2107,7 +2118,7 @@ $("#clone-archive-delete").onclick=async()=>{
  if(!confirm("确定删除这个存档音色吗？删除后需重新克隆。"))return;
  try{
    const resp=await fetch("/api/clone-voices/delete",{method:"POST",
-     headers:{"Content-Type":"application/json"},body:JSON.stringify({uri})});
+     headers:cloneHeaders({"Content-Type":"application/json"}),body:JSON.stringify({uri})});
    if(!resp.ok)throw new Error("删除失败");
    toast("🗑 存档音色已删除");
    loadCloneArchive("");
@@ -2134,10 +2145,11 @@ $("#clone-neural").onclick=async()=>{
      payload={text,refText,audio:dataUrl,speed:+$("#tts-rate").value,
        voiceName:$("#clone-voice-name").value.trim()||undefined};
    }
-   const resp=await fetch("/api/clone-tts",{method:"POST",headers:{"Content-Type":"application/json"},
+   const resp=await fetch("/api/clone-tts",{method:"POST",headers:cloneHeaders({"Content-Type":"application/json"}),
      body:JSON.stringify(payload)});
    if(!resp.ok){
      const err=await resp.json().catch(()=>({}));
+     if(resp.status===401){localStorage.removeItem("clone-passcode");clonePasscode(true)}
      throw new Error(err.message||("合成失败（"+resp.status+"）"));
    }
    cloneNeuralBlob=await resp.blob();

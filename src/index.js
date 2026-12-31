@@ -52,6 +52,10 @@ export default {
       headers.set("Cross-Origin-Resource-Policy", "cross-origin");
       return new Response(resp.body, { status: resp.status, headers });
     }
+    if (url.pathname.startsWith('/api/clone-')) {
+      if (!env.CLONE_PASSCODE || request.headers.get('X-Clone-Passcode') !== env.CLONE_PASSCODE)
+        return Response.json({error:'unauthorized', message:'克隆功能需要访问口令'}, {status:401});
+    }
     if (url.pathname === '/api/clone-voices' && request.method === 'GET') {
       if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'真神经克隆尚未配置密钥'}, {status:501});
       const r = await fetch('https://api.siliconflow.cn/v1/audio/voice/list',
