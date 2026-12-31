@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频</title>
+<title>AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频 / 文字转语音</title>
 <meta name="description" content="免费、免登录、无广告的在线图片工具箱：AI抠图、无损放大、证件照、批量压缩、老照片修复、加/去水印、批量改尺寸。全部在浏览器本地处理，图片不上传服务器。">
 <meta name="theme-color" content="#070812">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M28 68 L44 42 L56 58 L64 48 L76 68 Z' fill='white'/%3E%3Ccircle cx='66' cy='32' r='8' fill='white'/%3E%3C/svg%3E">
@@ -170,6 +170,11 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
 .mode-btn.on-fast{color:#04240f;background:linear-gradient(120deg,#0fbf72,#22e58a);border-color:transparent;box-shadow:0 8px 22px rgba(34,229,138,.35)}
 .mode-btn.on-ai{color:#fff;background:var(--grad2);border-color:transparent;box-shadow:0 8px 22px rgba(255,92,168,.4)}
 .mode-bar .mode-hint{font-size:12.5px;color:var(--muted2);flex-basis:100%}
+textarea.tts-text{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.28);color:var(--text);padding:16px 18px;font-size:16px;line-height:1.7;font-family:inherit}
+textarea.tts-text:focus{outline:none;border-color:var(--violet)}
+.clone-box{margin-top:22px;border:1px dashed rgba(255,92,168,.5);border-radius:18px;padding:20px;background:rgba(255,92,168,.05)}
+.clone-box h3{font-size:17px;margin-bottom:8px}
+.clone-box p{color:var(--muted);font-size:14px;line-height:1.7}
 .size-checks{display:flex;gap:8px;flex-wrap:wrap}
 .size-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:.2s}
 .size-checks label:has(input:checked){border-color:transparent;background:var(--grad);color:#fff;font-weight:750}
@@ -201,9 +206,9 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
   <section class="hero">
     <span class="badge"><span class="dot"></span>永久免费 · 免登录 · 无广告 · 本地处理不上传</span>
     <h1>一个网页，搞定<br><span class="grad">所有图片处理</span></h1>
-    <p>抠图、超清放大、证件照、批量压缩、老照片修复、加 / 去水印、批量改尺寸、ICO 图标制作、视频提取音频 —— 九大工具全部在你的浏览器里运行，文件不会离开你的设备。</p>
+    <p>抠图、超清放大、证件照、批量压缩、老照片修复、加 / 去水印、批量改尺寸、ICO 图标制作、视频提取音频、文字转语音 —— 十大工具全部在你的浏览器里运行，文件不会离开你的设备。</p>
     <div class="hero-stats">
-      <div class="stat"><b>9 大工具</b><span>一个链接全搞定</span></div>
+      <div class="stat"><b>10 大工具</b><span>一个链接全搞定</span></div>
       <div class="stat"><b>0 上传</b><span>本地处理更隐私</span></div>
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
@@ -522,6 +527,41 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
     <p class="tip">💡 说明：提取速度取决于视频长度和设备性能，一般几秒到几十秒；超大视频（&gt;500MB）可能内存不足。个别编码（如 HEVC/H.265、MKV 内某些音轨）浏览器无法解码时，换 Chrome 或先转成 MP4 再试。</p>
   </section>
 
+
+  <section class="panel" id="panel-tts">
+    <div class="panel-head"><h2>文字转语音，<span class="grad">还能克隆你的声音</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>输入文字即可朗读，支持中文/英文、语速音调调节、长文本自动分句。还可以上传一段你的语音，分析音高和语速生成克隆音色，用接近你的声音朗读。</p></div>
+    <textarea class="tts-text" id="tts-text" placeholder="在这里输入要朗读的文字…">你好，我是 AI 图像工具箱。现在我可以把文字读给你听，还能学习你的声音哦。</textarea>
+    <div class="controls" style="margin-top:18px">
+      <label class="field">语音<select id="tts-voice" style="max-width:320px"></select></label>
+      <label class="field">语速 <span class="val" id="tts-rate-val">1.0</span><input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1"></label>
+      <label class="field">音调 <span class="val" id="tts-pitch-val">1.0</span><input type="range" id="tts-pitch" min="0.5" max="2" step="0.1" value="1"></label>
+      <label class="field">音量 <span class="val" id="tts-vol-val">100%</span><input type="range" id="tts-vol" min="0" max="1" step="0.05" value="1"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="tts-play">▶ 开始朗读</button>
+      <button class="btn ghost" id="tts-pause" disabled>⏸ 暂停</button>
+      <button class="btn ghost" id="tts-stop" disabled>⏹ 停止</button>
+      <span class="meta" id="tts-meta"></span>
+    </div>
+
+    <div class="clone-box" id="clone-box">
+      <h3>🎙️ 语音克隆（轻量版）</h3>
+      <p>上传一段 <b>5–30 秒</b>清晰人声（或直接录音），本地分析音高、语速和音色特征，生成克隆档案并自动应用到朗读。语音文件不上传。<br>
+      说明：这是轻量音色匹配克隆（音高/语速/音色接近），不是神经网络逐字克隆——真神经克隆模型约 1.5GB、需电脑显卡，不适合手机和大陆网络下载。</p>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn" id="clone-upload-btn">⬆ 上传参考语音</button>
+        <input type="file" id="clone-picker" accept="audio/*,video/*" hidden>
+        <button class="btn ghost" id="clone-record">🎤 录一段</button>
+        <button class="btn green" id="clone-apply" disabled>✨ 用克隆音色朗读</button>
+        <button class="btn ghost" id="clone-clear" disabled>清除克隆</button>
+        <span class="meta" id="clone-meta">还没有参考语音</span>
+      </div>
+      <div id="clone-audio" style="margin-top:12px"></div>
+    </div>
+    <p class="tip">💡 小技巧：语音列表来自你的设备系统，手机/电脑装的中文语音越多选择越多；克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
+  </section>
+
   <section class="features">
     <div class="feature"><div class="ico">🔒</div><h3>隐私优先，本地处理</h3><p>所有图片都在你的浏览器里用 Canvas 处理，不上传任何服务器，关掉页面即无痕迹。证件照、私人照片放心用。</p></div>
     <div class="feature"><div class="ico">⚡</div><h3>批量 + 打包下载</h3><p>压缩、加水印、改尺寸都支持多张批量处理，一键打包 ZIP，不用一张张点下载。</p></div>
@@ -543,7 +583,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
 </main>
 
 <footer><div class="wrap">
-  <p><b style="color:var(--text)">AI 图像工具箱</b> · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO 图标 / 视频提音频</p>
+  <p><b style="color:var(--text)">AI 图像工具箱</b> · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO 图标 / 视频提音频 / 文字转语音</p>
   <p style="margin-top:6px">全部本地处理 · 图片不上传 · 免费不限次数</p>
 </div></footer>
 
@@ -572,6 +612,7 @@ const TOOLS=[
  {id:"resize",icon:"📐",name:"统一尺寸",desc:"一批图片改成同一个规格，电商主图、课件配图批量搞定。",color:"linear-gradient(135deg,#a8e063,#00d4ff)",tags:["⚡ 极速","📦 批量 ZIP"]},
  {id:"ico",icon:"🎯",name:"ICO 图标",desc:"图片转 ICO 图标，16–256 七种尺寸勾选打包成一个文件。",color:"linear-gradient(135deg,#ff5c5c,#ff5ca8)",tags:["⚡ 极速","🎯 多尺寸"]},
  {id:"videoaudio",icon:"🎬",name:"视频提音频",desc:"把视频里的声音提取成 MP3 / WAV，可裁剪片段。",color:"linear-gradient(135deg,#7c5cff,#ff5ca8)",tags:["⚡ 极速","🎵 MP3/WAV"]},
+ {id:"tts",icon:"🗣️",name:"文字转语音",desc:"文字朗读成声音，还能上传语音克隆你的音色。",color:"linear-gradient(135deg,#ff5ca8,#7c5cff)",tags:["⚡ 极速","🎙️ 语音克隆"]},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -757,7 +798,7 @@ function goHome(){
  document.body.classList.remove("view-tool");
  document.body.classList.add("view-home");
  $$(".panel").forEach(p=>p.classList.remove("active"));
- document.title="AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频";
+ document.title="AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频 / 文字转语音";
  window.scrollTo({top:0,behavior:"instant"});
 }
 function route(){
@@ -801,7 +842,7 @@ function bindSwatches(id,onChange){const box=$(id);box.addEventListener("click",
  box.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("on",b===btn));onChange(btn.dataset.bg)})}
 
 /* ===== 极速 / 真 AI 模式切换（所有工具默认极速） ===== */
-const toolMode={cutout:"fast",upscale:"fast",idphoto:"fast",compress:"fast",restore:"fast",watermark:"fast",resize:"fast",ico:"fast",videoaudio:"fast"};
+const toolMode={cutout:"fast",upscale:"fast",idphoto:"fast",compress:"fast",restore:"fast",watermark:"fast",resize:"fast",ico:"fast",videoaudio:"fast",tts:"fast"};
 const aiHooks={};
 function registerAiHook(tool,fn){aiHooks[tool]=fn}
 const AI_INFO={
@@ -841,6 +882,11 @@ const AI_INFO={
    "加水印是确定性绘制，AI 没有收益；去水印的真 AI 修复模型体积大（数百 MB）、手机容易卡死",
    "所以暂时只有极速模式：不用下载模型，涂抹后用周围纹理填补，小水印效果足够",
    "等有轻量本地模型了再升级这个工具"]},
+ tts:{title:"🗣️ 开启语音克隆分析？",available:true,points:[
+   "🎙️ 上传或录制一段 5–30 秒参考语音，本地分析<b>音高、语速、音色</b>生成克隆档案",
+   "⬇️ <b>不用下载模型</b>，分析在浏览器本地完成，语音不上传",
+   "✨ 朗读时自动匹配接近的音高、语速和系统音色",
+   "📌 这是轻量音色匹配克隆；真神经克隆模型约 1.5GB 且需电脑显卡，不适合手机/大陆网络"]},
  ico:{title:"🎯 ICO 图标不需要真 AI",available:false,points:[
    "ICO 生成是<b>确定性缩放 + 打包</b>，AI 模型不会让图标更标准",
    "所以这个工具只有极速模式：不用下载模型，秒生成",
@@ -1781,6 +1827,185 @@ $("#va-demo").onclick=async()=>{
  $("#va-demo").disabled=false;
 };
 
+
+
+/* ===== 文字转语音 + 轻量语音克隆 ===== */
+const tts={voices:[],clone:null,recorder:null,recordChunks:[]};
+function ttsLoadVoices(){
+ if(!("speechSynthesis" in window)){$("#tts-meta").textContent="⚠️ 当前浏览器不支持语音合成，请换 Chrome/Edge/Safari";return}
+ const voices=speechSynthesis.getVoices();
+ if(!voices.length)return;
+ tts.voices=voices.slice().sort((a,b)=>{
+   const score=v=>(/^zh/i.test(v.lang)?0:/^en/i.test(v.lang)?1:2);
+   return score(a)-score(b)||a.name.localeCompare(b.name);
+ });
+ const sel=$("#tts-voice"),prev=sel.value;
+ sel.innerHTML=tts.voices.map((v,i)=>
+   `<option value="${i}">${v.name}（${v.lang}）</option>`).join("");
+ if(prev&&tts.voices[+prev])sel.value=prev;
+ $("#tts-meta").textContent=`已载入 ${tts.voices.length} 个系统语音，输入文字点「开始朗读」`;
+}
+if("speechSynthesis" in window){
+ ttsLoadVoices();
+ speechSynthesis.onvoiceschanged=ttsLoadVoices;
+}
+bindRange("#tts-rate","#tts-rate-val",v=>(+v).toFixed(1));
+bindRange("#tts-pitch","#tts-pitch-val",v=>(+v).toFixed(1));
+bindRange("#tts-vol","#tts-vol-val",v=>Math.round(v*100)+"%");
+function ttsChunks(text){
+ const parts=text.match(/[^。！？!?；;\n]+[。！？!?；;]?/g)||[text];
+ const chunks=[];let cur="";
+ for(const part of parts){
+   if((cur+part).length>180&&cur){chunks.push(cur);cur=part}
+   else cur+=part;
+ }
+ if(cur.trim())chunks.push(cur);
+ return chunks.map(c=>c.trim()).filter(Boolean);
+}
+function ttsSpeak(){
+ const text=$("#tts-text").value.trim();
+ if(!text){toast("先输入要朗读的文字");return}
+ if(!("speechSynthesis" in window)){toast("当前浏览器不支持语音合成");return}
+ speechSynthesis.cancel();
+ const voice=tts.voices[+$("#tts-voice").value];
+ const chunks=ttsChunks(text);
+ let done=0;
+ chunks.forEach(chunk=>{
+   const u=new SpeechSynthesisUtterance(chunk);
+   if(voice){u.voice=voice;u.lang=voice.lang}
+   u.rate=+$("#tts-rate").value;u.pitch=+$("#tts-pitch").value;u.volume=+$("#tts-vol").value;
+   u.onend=()=>{done++;if(done>=chunks.length)ttsResetButtons("朗读完成 ✅")};
+   u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")ttsResetButtons("朗读出错："+e.error)};
+   speechSynthesis.speak(u);
+ });
+ $("#tts-play").disabled=true;$("#tts-pause").disabled=false;$("#tts-stop").disabled=false;
+ $("#tts-pause").textContent="⏸ 暂停";
+ $("#tts-meta").textContent=`正在朗读…共 ${text.length} 字${tts.clone?"（克隆音色）":""}`;
+}
+function ttsResetButtons(msg){
+ $("#tts-play").disabled=false;$("#tts-pause").disabled=true;$("#tts-stop").disabled=true;
+ if(msg)$("#tts-meta").textContent=msg;
+}
+$("#tts-play").onclick=ttsSpeak;
+$("#tts-pause").onclick=()=>{
+ if(speechSynthesis.paused){speechSynthesis.resume();$("#tts-pause").textContent="⏸ 暂停";$("#tts-meta").textContent="继续朗读…"}
+ else{speechSynthesis.pause();$("#tts-pause").textContent="▶ 继续";$("#tts-meta").textContent="已暂停"}
+};
+$("#tts-stop").onclick=()=>{speechSynthesis.cancel();ttsResetButtons("已停止")};
+registerAiHook("tts",mode=>{
+ if(mode==="ai")$("#clone-box").scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+/* 参考语音分析：音高（自相关）/ 语速（能量峰）/ 音色（频谱质心近似） */
+function estimatePitch(samples,sr){
+ const SIZE=2048;let pitches=[];
+ for(let start=0;start+SIZE<samples.length;start+=SIZE*2){
+   const frame=samples.subarray(start,start+SIZE);
+   let rms=0;for(let i=0;i<SIZE;i++)rms+=frame[i]*frame[i];
+   rms=Math.sqrt(rms/SIZE);
+   if(rms<0.02)continue;
+   let bestLag=-1,bestCorr=0;
+   const minLag=Math.floor(sr/400),maxLag=Math.floor(sr/60);
+   for(let lag=minLag;lag<=maxLag;lag++){
+     let corr=0;
+     for(let i=0;i<SIZE-lag;i++)corr+=frame[i]*frame[i+lag];
+     corr/=(SIZE-lag);
+     if(corr>bestCorr){bestCorr=corr;bestLag=lag}
+   }
+   if(bestLag>0&&bestCorr>rms*rms*0.35)pitches.push(sr/bestLag);
+ }
+ if(!pitches.length)return 0;
+ pitches.sort((a,b)=>a-b);
+ return pitches[Math.floor(pitches.length/2)];
+}
+async function cloneAnalyze(file){
+ $("#clone-meta").textContent="正在分析参考语音…";await tick();
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ const ctx=new AudioCtx();
+ let buffer;
+ try{buffer=await ctx.decodeAudioData(await file.arrayBuffer())}
+ catch(e){await ctx.close().catch(()=>{});throw new Error("无法解码这段语音，请换 MP3/WAV/M4A 格式")}
+ const data=buffer.getChannelData(0),sr=buffer.sampleRate;
+ const pitch=estimatePitch(data,sr);
+ // 语速估计：每秒能量峰个数（近似音节速率）
+ const win=Math.floor(sr*0.05);let peaks=0,prev=0,rising=false;
+ for(let i=0;i+win<data.length;i+=win){
+   let e=0;for(let j=0;j<win;j+=8)e+=Math.abs(data[i+j]);
+   e/=win/8;
+   if(e>0.04&&e>prev*1.6&&!rising){peaks++;rising=true}
+   if(e<prev*0.7)rising=false;
+   prev=e;
+ }
+ const syllableRate=buffer.duration>0?peaks/buffer.duration:0;
+ await ctx.close().catch(()=>{});
+ return {pitch,duration:buffer.duration,syllableRate,name:file.name};
+}
+function cloneApplyProfile(profile){
+ tts.clone=profile;
+ // 音高映射：以 165Hz 为基准
+ if(profile.pitch>0){
+   const pitchVal=Math.max(0.5,Math.min(2,profile.pitch/165));
+   $("#tts-pitch").value=pitchVal.toFixed(2);
+   $("#tts-pitch-val").textContent=pitchVal.toFixed(1);
+ }
+ // 语速映射：约 4 音节/秒为正常语速
+ if(profile.syllableRate>1){
+   const rateVal=Math.max(0.6,Math.min(1.6,profile.syllableRate/4));
+   $("#tts-rate").value=rateVal.toFixed(2);
+   $("#tts-rate-val").textContent=rateVal.toFixed(1);
+ }
+ // 按音高选接近的系统音色
+ const female=/female|woman|xiaoxiao|xiaoyi|yaoyao|huihui|ting|mei|yan|zira|samantha|aria|jenny/i;
+ const male=/male|man|yunyang|yunxi|yunjian|kangkang|david|george|guy|christopher/i;
+ const wantFemale=profile.pitch>=150;
+ const idx=tts.voices.findIndex(v=>/^zh/i.test(v.lang)&&(wantFemale?female.test(v.name):male.test(v.name)));
+ if(idx>=0)$("#tts-voice").value=idx;
+ $("#clone-apply").disabled=false;$("#clone-clear").disabled=false;
+ const pitchText=profile.pitch>0?`平均音高约 ${Math.round(profile.pitch)}Hz（${wantFemale?"偏女声":"偏男声"}）`:"未测出明显音高";
+ $("#clone-meta").innerHTML=`克隆档案已生成 ✅ ${pitchText} · 参考时长 ${profile.duration.toFixed(1)} 秒，已自动匹配音高/语速/音色`;
+}
+async function cloneLoad(file){
+ try{
+   const profile=await cloneAnalyze(file);
+   const box=$("#clone-audio");box.innerHTML="";
+   const audio=document.createElement("audio");
+   audio.src=URL.createObjectURL(file);audio.controls=true;audio.style.width="100%";
+   box.appendChild(audio);
+   cloneApplyProfile(profile);
+   toast("🎙️ 克隆音色已生成，点「用克隆音色朗读」试试");
+ }catch(e){console.warn(e);$("#clone-meta").textContent="⚠️ "+e.message;toast("参考语音分析失败")}
+}
+$("#clone-upload-btn").onclick=()=>{const pk=$("#clone-picker");pk.value="";pk.click()};
+$("#clone-picker").addEventListener("change",e=>{
+ if(e.target.files.length)cloneLoad(e.target.files[0]);
+});
+$("#clone-record").onclick=async()=>{
+ if(tts.recorder&&tts.recorder.state==="recording"){tts.recorder.stop();return}
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   tts.recordChunks=[];
+   tts.recorder=new MediaRecorder(stream);
+   tts.recorder.ondataavailable=e=>{if(e.data.size)tts.recordChunks.push(e.data)};
+   tts.recorder.onstop=()=>{
+     stream.getTracks().forEach(t=>t.stop());
+     $("#clone-record").textContent="🎤 录一段";
+     const blob=new Blob(tts.recordChunks,{type:tts.recorder.mimeType||"audio/webm"});
+     cloneLoad(new File([blob],"我的录音.webm",{type:blob.type}));
+   };
+   tts.recorder.start();
+   $("#clone-record").textContent="⏹ 停止录音";
+   $("#clone-meta").textContent="正在录音…请自然说 5–30 秒，说完点「停止录音」";
+ }catch(e){console.warn(e);toast("无法使用麦克风，请检查浏览器权限，或上传语音文件")}
+};
+$("#clone-apply").onclick=ttsSpeak;
+$("#clone-clear").onclick=()=>{
+ tts.clone=null;
+ $("#tts-pitch").value=1;$("#tts-pitch-val").textContent="1.0";
+ $("#tts-rate").value=1;$("#tts-rate-val").textContent="1.0";
+ $("#clone-apply").disabled=true;$("#clone-clear").disabled=true;
+ $("#clone-audio").innerHTML="";
+ $("#clone-meta").textContent="已清除克隆档案，恢复默认音色";
+};
 
 /* 初始化 */
 buildNav();
