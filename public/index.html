@@ -150,6 +150,20 @@ details{border:1px solid var(--line);border-radius:15px;background:var(--card);p
 summary{cursor:pointer;font-weight:700;font-size:15.5px}
 details p{color:var(--muted);font-size:14px;margin-top:9px}
 footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text-align:center;color:var(--muted2);font-size:13.5px}
+.mode-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.25)}
+.mode-bar .mode-label{font-size:13px;color:var(--muted);font-weight:700;margin-right:2px}
+.mode-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:9px 20px;border-radius:999px;font-size:14.5px;font-weight:750;transition:.25s}
+.mode-btn:hover{color:var(--text)}
+.mode-btn.on-fast{color:#04240f;background:linear-gradient(120deg,#0fbf72,#22e58a);border-color:transparent;box-shadow:0 8px 22px rgba(34,229,138,.35)}
+.mode-btn.on-ai{color:#fff;background:var(--grad2);border-color:transparent;box-shadow:0 8px 22px rgba(255,92,168,.4)}
+.mode-bar .mode-hint{font-size:12.5px;color:var(--muted2);flex-basis:100%}
+.modal-mask{position:fixed;inset:0;background:rgba(4,5,14,.72);backdrop-filter:blur(6px);z-index:120;display:none;place-items:center;padding:20px}
+.modal-mask.show{display:grid}
+.modal{max-width:480px;width:100%;border:1px solid rgba(255,92,168,.45);border-radius:22px;background:linear-gradient(170deg,#171a38,#0d0f26);padding:28px;box-shadow:var(--shadow);animation:rise .35s ease}
+.modal h3{font-size:20px;margin-bottom:14px}
+.modal ul{list-style:none;display:flex;flex-direction:column;gap:10px;color:var(--muted);font-size:14.5px;margin-bottom:22px}
+.modal ul b{color:var(--text)}
+.modal .modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:#171a38;border:1px solid rgba(124,92,255,.55);color:var(--text);padding:13px 24px;border-radius:999px;font-size:14.5px;font-weight:600;box-shadow:var(--shadow);z-index:99;transition:.4s;opacity:0;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:640px){.hero{padding:42px 0 22px}.logo small{display:none}.drop{padding:34px 14px}input[type=range]{width:140px}}
@@ -180,12 +194,12 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
   <!-- 1 抠图 -->
   <section class="panel" id="panel-cutout">
     <div class="panel-head"><h2>AI 一键<span class="grad">抠图</span></h2><span class="chip">本地处理 · 不上传</span>
-      <p>真 AI 神经网络抠图（ISNet 模型在你的浏览器本地运行，免 token、图片不上传），发丝、婚纱、复杂背景都能抠。首次使用需下载约 40MB 模型，之后浏览器缓存、秒开。支持拖放、点击选择，或直接 Ctrl+V 粘贴图片。</p></div>
+      <p>默认极速模式秒出结果；切换到真 AI 模式后用 ISNet 神经网络在浏览器本地抠图（免 token、图片不上传），发丝、婚纱、复杂背景都能抠。支持拖放、点击选择，或直接 Ctrl+V 粘贴图片。</p></div>
     <div class="drop" data-drop="cutout"><div class="big-ico">✂️</div><h3>拖放图片到此处，或点击选择</h3><p>商品图、人物、海报素材都能抠</p>
       <div class="formats"><span>JPG</span><span>PNG</span><span>WebP</span><span>支持粘贴</span></div></div>
     <div class="controls">
-      <label class="field">抠图模式<select id="cut-mode"><option value="ai" selected>🤖 真 AI 精细（推荐）</option><option value="edge">智能边缘（极速）</option><option value="color">纯色背景（证件照/商品图）</option></select></label>
-      <label class="field" id="cut-model-field">AI 模型档位<select id="cut-model"><option value="isnet_quint8" selected>极速版 · 约40MB（手机推荐）</option><option value="isnet_fp16">精细版 · 约80MB（发丝更干净）</option></select></label>
+      <label class="field" id="cut-fast-field">极速算法<select id="cut-mode"><option value="edge" selected>智能边缘</option><option value="color">纯色背景（证件照/商品图）</option></select></label>
+      <label class="field" id="cut-model-field" style="display:none">AI 模型档位<select id="cut-model"><option value="isnet_quint8" selected>极速版 · 约40MB（手机推荐）</option><option value="isnet_fp16">精细版 · 约80MB（发丝更干净）</option></select></label>
       <label class="field">容差 <span class="val" id="cut-tol-val">42</span><input type="range" id="cut-tol" min="8" max="110" value="42"></label>
       <label class="field">边缘羽化 <span class="val" id="cut-feather-val">1</span><input type="range" id="cut-feather" min="0" max="4" step="0.5" value="1"></label>
       <label class="field">预览背景<div class="swatches" id="cut-bg">
@@ -208,13 +222,13 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
       <button class="btn green" id="cut-download" disabled>⬇ 下载 PNG</button>
       <span class="meta" id="cut-meta"></span>
     </div>
-    <div class="note blue">💡 小技巧：真 AI 模式首次会下载模型（约 40MB，建议 Wi-Fi），之后缓存本地、离线也能用；容差/羽化只对极速模式生效。残留小块用橡皮擦在结果图上涂掉即可。</div>
+    <div class="note blue">💡 小技巧：默认极速模式不用下载、秒出结果，纯色背景效果就很好；复杂背景/发丝再切换真 AI 模式。容差/羽化只对极速模式生效，残留小块用橡皮擦涂掉即可。</div>
   </section>
 
   <!-- 2 超清 -->
   <section class="panel" id="panel-upscale">
     <div class="panel-head"><h2>AI 超清<span class="grad">无损放大</span></h2><span class="chip">本地处理 · 不上传</span>
-      <p>低清图、AI 生成图一键放大并增强细节：分级放大 + 锐化 + 降噪 + 色彩增强，放大后依然清晰锐利。</p></div>
+      <p>默认极速模式：分级放大 + 锐化降噪，秒出结果；切换真 AI 模式后用 Swin2SR 神经网络重建细节，放大更清晰（本地运行，免 token）。</p></div>
     <div class="drop" data-drop="upscale"><div class="big-ico">🔍</div><h3>拖放图片到此处，或点击选择</h3><p>模糊小图也能变高清大图</p>
       <div class="formats"><span>JPG</span><span>PNG</span><span>WebP</span><span>支持粘贴</span></div></div>
     <div class="controls">
@@ -236,7 +250,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
       <button class="btn green" id="up-download" disabled>⬇ 下载高清图</button>
       <span class="meta" id="up-meta"></span>
     </div>
-    <div class="note blue">💡 说明：本地增强通过分级插值放大 + 细节锐化实现，对 AI 生成图、截图、商品图效果明显；输出像素上限约 1600 万，超大图会自动封顶防卡死。</div>
+    <div class="note blue">💡 说明：极速模式为分级插值放大 + 锐化降噪；真 AI 模式用 Swin2SR 模型本地重建细节（首次下载约 15MB）。输出像素上限约 1600 万，超大图会自动封顶防卡死。</div>
   </section>
 
   <!-- 3 证件照 -->
@@ -298,7 +312,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
   <!-- 5 修复 -->
   <section class="panel" id="panel-restore">
     <div class="panel-head"><h2>AI 修复，<span class="grad">老照片焕新</span></h2><span class="chip">本地处理 · 不上传</span>
-      <p>褪色、发黄、模糊、灰蒙蒙的老照片，一键自动修复；也可以用滑杆精细微调亮度、对比度、色彩与锐度。</p></div>
+      <p>默认极速模式一键修复褪色、发黄、模糊；切换真 AI 模式后叠加 Swin2SR 神经网络增强细节，老照片更清晰（本地运行，免 token）。</p></div>
     <div class="drop" data-drop="restore"><div class="big-ico">🕰️</div><h3>拖放老照片到此处，或点击选择</h3><p>翻拍的老照片也能修</p>
       <div class="formats"><span>JPG</span><span>PNG</span><span>WebP</span><span>支持粘贴</span></div></div>
     <div class="controls">
@@ -431,6 +445,16 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
   <p style="margin-top:6px">全部本地处理 · 图片不上传 · 免费不限次数</p>
 </div></footer>
 
+<div class="modal-mask" id="ai-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="ai-modal-title">🤖 切换到真 AI 模式？</h3>
+    <ul id="ai-modal-body"></ul>
+    <div class="modal-actions">
+      <button class="btn ghost" id="ai-modal-cancel">先用极速模式</button>
+      <button class="btn" id="ai-modal-confirm">确认开启真 AI</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <input type="file" id="file-picker" accept="image/*" hidden>
 <script>
@@ -648,6 +672,95 @@ function segValue(id){const on=$(id+" button.on");return on?on.dataset.v:null}
 function bindSwatches(id,onChange){const box=$(id);box.addEventListener("click",e=>{
  const btn=e.target.closest(".swatch");if(!btn)return;
  box.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("on",b===btn));onChange(btn.dataset.bg)})}
+
+/* ===== 极速 / 真 AI 模式切换（所有工具默认极速） ===== */
+const toolMode={cutout:"fast",upscale:"fast",idphoto:"fast",compress:"fast",restore:"fast",watermark:"fast",resize:"fast"};
+const aiHooks={};
+function registerAiHook(tool,fn){aiHooks[tool]=fn}
+const AI_INFO={
+ cutout:{title:"🤖 抠图切换到真 AI 模式？",available:true,points:[
+   "🧠 模型：<b>ISNet 神经网络</b>，在你的浏览器本地运行，免 token、图片不上传",
+   "⬇️ 首次下载：<b>极速版约 40MB</b>（精细版约 80MB），建议 Wi-Fi 环境开启",
+   "💾 下载后缓存在浏览器里，之后秒开、离线也能用，不再重复下载",
+   "⏱️ 处理速度：首次约 30 秒–2 分钟（看网速和设备），之后每张约几秒–几十秒",
+   "✨ 效果：发丝、婚纱、复杂背景比极速模式干净很多；加载失败会自动降级极速模式"]},
+ upscale:{title:"🤖 超清切换到真 AI 模式？",available:true,points:[
+   "🧠 模型：<b>Swin2SR 超分辨率神经网络</b>，浏览器本地运行，免 token、图片不上传",
+   "⬇️ 首次下载：<b>约 15MB</b>（模型+引擎），建议 Wi-Fi 环境开启",
+   "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
+   "⏱️ 处理速度：每张约 10 秒–1 分钟（看设备性能）；大图会先缩到 640px 再 AI 放大",
+   "✨ 效果：AI 重建细节，低清图/截图放大比极速模式更清晰；失败会自动降级极速模式"]},
+ idphoto:{title:"🤖 证件照切换到真 AI 模式？",available:true,points:[
+   "🧠 模型：<b>ISNet 神经网络</b>抠图换底，浏览器本地运行，免 token、照片不上传",
+   "⬇️ 首次下载：<b>约 40MB</b>（与 AI 抠图共用同一模型，已下载过则不用再下），建议 Wi-Fi",
+   "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
+   "⏱️ 处理速度：首次约 30 秒–2 分钟，之后每张约几秒–几十秒",
+   "✨ 效果：头发边缘、复杂背景换底更干净；失败会自动降级极速模式"]},
+ restore:{title:"🤖 修复切换到真 AI 模式？",available:true,points:[
+   "🧠 模型：<b>Swin2SR 神经网络</b>增强细节，浏览器本地运行，免 token、照片不上传",
+   "⬇️ 首次下载：<b>约 15MB</b>（与 AI 超清共用，已下载过则不用再下），建议 Wi-Fi",
+   "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
+   "⏱️ 处理速度：每张约 10 秒–1 分钟（看设备性能）",
+   "✨ 效果：在极速修复基础上 AI 重建细节，老照片更清晰；失败会自动降级极速模式"]},
+ compress:{title:"🗜️ 压缩不需要真 AI",available:false,points:[
+   "压缩是<b>确定性编码算法</b>（WebP/JPG 编码），AI 模型不会让体积更小或画质更好",
+   "所以这个工具只有极速模式：不用下载模型、不用等待，批量处理秒完成",
+   "想要更小体积：降低质量滑杆，或选 WebP 格式"]},
+ watermark:{title:"💧 水印暂时只有极速模式",available:false,points:[
+   "加水印是确定性绘制，AI 没有收益；去水印的真 AI 修复模型体积大（数百 MB）、手机容易卡死",
+   "所以暂时只有极速模式：不用下载模型，涂抹后用周围纹理填补，小水印效果足够",
+   "等有轻量本地模型了再升级这个工具"]},
+ resize:{title:"📐 改尺寸不需要真 AI",available:false,points:[
+   "改尺寸是<b>确定性缩放算法</b>，AI 模型不会让结果更准",
+   "所以这个工具只有极速模式：不用下载模型，批量改尺寸秒完成",
+   "如果想放大变清晰，请用「AI 超清」工具的真 AI 模式"]},
+};
+let pendingAiTool=null;
+function buildModeBars(){
+ TOOLS.forEach(t=>{
+   const panel=document.getElementById("panel-"+t.id);if(!panel)return;
+   const bar=document.createElement("div");bar.className="mode-bar";bar.id="mode-bar-"+t.id;
+   const info=AI_INFO[t.id];
+   bar.innerHTML=`<span class="mode-label">处理模式</span>
+     <button class="mode-btn on-fast" data-mode="fast">⚡ 极速模式</button>
+     <button class="mode-btn" data-mode="ai">🤖 真 AI 模式</button>
+     <span class="mode-hint">${info.available?"默认极速：不用下载、秒出结果。真 AI 效果更好，首次需下载模型到浏览器本地（免 token）。":"默认极速模式：不用下载、秒出结果。"}</span>`;
+   const head=panel.querySelector(".panel-head");
+   head.after(bar);
+   bar.addEventListener("click",e=>{
+     const btn=e.target.closest(".mode-btn");if(!btn)return;
+     if(btn.dataset.mode==="fast")setToolMode(t.id,"fast");
+     else if(toolMode[t.id]!=="ai")openAiModal(t.id);
+   });
+ });
+}
+function setToolMode(tool,mode){
+ toolMode[tool]=mode;
+ const bar=document.getElementById("mode-bar-"+tool);
+ if(bar)bar.querySelectorAll(".mode-btn").forEach(b=>{
+   b.classList.toggle("on-fast",mode==="fast"&&b.dataset.mode==="fast");
+   b.classList.toggle("on-ai",mode==="ai"&&b.dataset.mode==="ai");
+ });
+ if(aiHooks[tool])aiHooks[tool](mode);
+}
+function openAiModal(tool){
+ pendingAiTool=tool;const info=AI_INFO[tool];
+ $("#ai-modal-title").textContent=info.title;
+ $("#ai-modal-body").innerHTML=info.points.map(x=>`<li>${x}</li>`).join("");
+ $("#ai-modal-confirm").style.display=info.available?"":"none";
+ $("#ai-modal-cancel").textContent=info.available?"先用极速模式":"知道了";
+ $("#ai-modal").classList.add("show");
+}
+function closeAiModal(){$("#ai-modal").classList.remove("show");pendingAiTool=null}
+$("#ai-modal-cancel").addEventListener("click",closeAiModal);
+$("#ai-modal").addEventListener("click",e=>{if(e.target.id==="ai-modal")closeAiModal()});
+$("#ai-modal-confirm").addEventListener("click",()=>{
+ const tool=pendingAiTool;closeAiModal();if(!tool)return;
+ setToolMode(tool,"ai");
+ toast("🤖 已开启真 AI 模式，首次处理时会下载模型");
+});
+buildModeBars();
+
 </script>
 <script>
 "use strict";
@@ -660,7 +773,7 @@ async function cutLoad(files){
  showOriginal($("#cut-orig"),cut.item);
  $("#cut-orig-meta").textContent=`${cut.item.w}×${cut.item.h} · ${fmtSize(cut.item.size)}`;
  $("#cut-run").disabled=false;
- if($("#cut-mode").value==="ai"){$("#cut-meta").textContent="图片已载入，点「开始抠图」启动 AI（首次需下载模型）"}
+ if(toolMode.cutout==="ai"){$("#cut-meta").textContent="图片已载入，点「开始抠图」启动 AI（首次需下载模型）"}
  else{$("#cut-meta").textContent="图片已载入，正在抠图…";cutRun()}
 }
 registerDrop("cutout",cutLoad,false);
@@ -694,13 +807,51 @@ async function aiRemoveBackground(item,model,onProgress){
    return canvas;
  }finally{URL.revokeObjectURL(url)}
 }
-$("#cut-mode").addEventListener("change",()=>{
- $("#cut-model-field").style.display=$("#cut-mode").value==="ai"?"":"none";
+
+/* 真 AI 超分：Swin2SR 轻量模型，浏览器本地运行 */
+let aiUpscaler=null;
+async function aiUpscaleCanvas(sourceCanvas,onProgress){
+ if(!aiUpscaler){
+   onProgress("正在加载 AI 超分引擎…",10);
+   const tf=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm");
+   aiUpscaler=await tf.pipeline("image-to-image","Xenova/swin2SR-lightweight-x2-64",{
+     progress_callback:e=>{
+       if(e&&e.status==="progress"&&e.total)
+         onProgress(`首次下载 AI 模型 ${Math.round(e.loaded/e.total*100)}%（之后缓存本地）`,12+e.loaded/e.total*55);
+     }});
+   aiUpscaler._RawImage=tf.RawImage;
+ }
+ onProgress("🤖 AI 重建细节中…",72);
+ // 输入长边封顶 640，防内存溢出
+ const MAX=640,scale=Math.min(1,MAX/Math.max(sourceCanvas.width,sourceCanvas.height));
+ let input=sourceCanvas;
+ if(scale<1){input=makeCanvas(sourceCanvas.width*scale,sourceCanvas.height*scale);
+   const ictx=input.getContext("2d");ictx.imageSmoothingEnabled=true;ictx.imageSmoothingQuality="high";
+   ictx.drawImage(sourceCanvas,0,0,input.width,input.height)}
+ const blob=await canvasBlob(input,"image/png");
+ const url=URL.createObjectURL(blob);
+ try{
+   const output=await aiUpscaler(url);
+   const raw=Array.isArray(output)?output[0]:output;
+   const canvas=makeCanvas(raw.width,raw.height),ctx=canvas.getContext("2d");
+   const imgData=ctx.createImageData(raw.width,raw.height);
+   const ch=raw.channels||3;
+   for(let i=0,j=0;i<raw.data.length;i+=ch,j+=4){
+     imgData.data[j]=raw.data[i];imgData.data[j+1]=raw.data[i+1];imgData.data[j+2]=raw.data[i+2];
+     imgData.data[j+3]=ch===4?raw.data[i+3]:255;
+   }
+   ctx.putImageData(imgData,0,0);
+   return canvas;
+ }finally{URL.revokeObjectURL(url)}
+}
+registerAiHook("cutout",mode=>{
+ $("#cut-model-field").style.display=mode==="ai"?"":"none";
+ $("#cut-fast-field").style.display=mode==="ai"?"none":"";
 });
 async function cutRun(){
  if(!cut.item)return;
  $("#cut-run").disabled=true;setProgress("#cut-progress",12);await tick();
- const mode=$("#cut-mode").value;
+ const mode=toolMode.cutout==="ai"?"ai":$("#cut-mode").value;
  if(mode==="ai"){
    try{
      cut.result=await aiRemoveBackground(cut.item,$("#cut-model").value,(msg,pct)=>{
@@ -780,9 +931,21 @@ $("#up-run").onclick=async()=>{
  const MAXPX=16000000;
  if(tw*th>MAXPX){const s=Math.sqrt(MAXPX/(tw*th));tw=Math.round(tw*s);th=Math.round(th*s);
    toast("已自动封顶到约 1600 万像素，防止浏览器卡死")}
- let canvas=upscaleCanvas(up.item.img,tw,th);
- setProgress("#up-progress",60);await tick();
- canvas=denoiseBlend(canvas,+$("#up-denoise").value/100);
+ let canvas=null,usedAi=false;
+ if(toolMode.upscale==="ai"){
+   try{
+     const src=makeCanvas(up.item.w,up.item.h);src.getContext("2d").drawImage(up.item.img,0,0);
+     const aiCanvas=await aiUpscaleCanvas(src,(msg,pct)=>{
+       $("#up-meta").textContent=msg;setProgress("#up-progress",pct)});
+     canvas=upscaleCanvas(aiCanvas,tw,th);usedAi=true;
+     $("#up-meta").textContent="🤖 AI 超分完成，正在生成结果…";
+   }catch(err){console.warn("AI 超分失败，降级极速",err);toast("AI 模型加载失败，已自动切换极速模式")}
+ }
+ if(!canvas){
+   canvas=upscaleCanvas(up.item.img,tw,th);
+   setProgress("#up-progress",60);await tick();
+   canvas=denoiseBlend(canvas,+$("#up-denoise").value/100);
+ }
  if($("#up-color").checked){
    const tmp=makeCanvas(tw,th),tctx=tmp.getContext("2d");
    tctx.filter="contrast(1.06) saturate(1.12) brightness(1.02)";tctx.drawImage(canvas,0,0);canvas=tmp;
@@ -793,7 +956,7 @@ $("#up-run").onclick=async()=>{
  $("#up-out-meta").textContent=`${tw}×${th}`;
  setProgress("#up-progress",100);setTimeout(()=>setProgress("#up-progress",null),500);
  $("#up-run").disabled=false;$("#up-download").disabled=false;
- $("#up-meta").innerHTML=`超清完成 ✅ <b>${up.item.w}×${up.item.h} → ${tw}×${th}</b>`;
+ $("#up-meta").innerHTML=`${usedAi?"🤖 AI 超清":"超清"}完成 ✅ <b>${up.item.w}×${up.item.h} → ${tw}×${th}</b>`;
 };
 $("#up-download").onclick=async()=>{
  if(!up.result)return;
@@ -830,11 +993,23 @@ async function idLoad(files){
  try{idp.item=await loadImageFile(files[0])}catch(e){toast(e.message);return}
  showOriginal($("#id-orig"),idp.item);
  $("#id-orig-meta").textContent=`${idp.item.w}×${idp.item.h} · ${fmtSize(idp.item.size)}`;
- idp.cutCanvas=removeBackground(idp.item.img,{mode:"edge",tolerance:46,feather:1});
+ await idComputeCut();
  renderIdPhoto();
  $("#id-meta").textContent="调整大小和位置，让头部居中、占画面约 2/3";
 }
 registerDrop("idphoto",idLoad,false);
+async function idComputeCut(){
+ if(!idp.item)return;
+ if(toolMode.idphoto==="ai"){
+   $("#id-meta").textContent="🤖 AI 抠图换底中（首次需下载模型）…";
+   try{idp.cutCanvas=await aiRemoveBackground(idp.item,"isnet_quint8",
+     msg=>{$("#id-meta").textContent=msg});return}
+   catch(err){console.warn("证件照 AI 抠图失败，降级极速",err);toast("AI 模型加载失败，已自动切换极速模式")}
+ }
+ idp.cutCanvas=removeBackground(idp.item.img,{mode:"edge",tolerance:46,feather:1});
+}
+registerAiHook("idphoto",async()=>{if(idp.item){await idComputeCut();renderIdPhoto()}});
+
 function renderIdPhoto(){
  if(!idp.item)return null;
  const p=idp.preset,canvas=makeCanvas(p.w,p.h),ctx=canvas.getContext("2d");
@@ -977,11 +1152,19 @@ async function rsRun(){
  }
  let out=denoiseBlend(canvas,+$("#rs-denoise").value/100);
  out=sharpen(out,+$("#rs-sharp").value/100);
+ let usedAi=false;
+ if(toolMode.restore==="ai"){
+   try{
+     $("#rs-meta").textContent="🤖 AI 增强细节中（首次需下载模型）…";await tick();
+     out=await aiUpscaleCanvas(out,msg=>{$("#rs-meta").textContent=msg});
+     usedAi=true;
+   }catch(err){console.warn("AI 修复失败，降级极速",err);toast("AI 模型加载失败，已自动切换极速模式")}
+ }
  rs.result=out;
  const stage=$("#rs-stage");stage.innerHTML="";stage.appendChild(out);
- $("#rs-out-meta").textContent=`${w}×${h}`;
+ $("#rs-out-meta").textContent=`${out.width}×${out.height}`;
  $("#rs-download").disabled=false;
- $("#rs-meta").innerHTML="修复完成 ✅ 不满意可以换预设或拉滑杆再修";
+ $("#rs-meta").innerHTML=(usedAi?"🤖 AI 修复完成 ✅":"修复完成 ✅")+" 不满意可以换预设或拉滑杆再修";
 }
 $("#rs-run").onclick=rsRun;
 $("#rs-download").onclick=async()=>{
