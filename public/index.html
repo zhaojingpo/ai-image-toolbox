@@ -582,6 +582,18 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
         <span class="meta" id="clone-meta">还没有参考语音</span>
       </div>
       <div id="clone-audio" style="margin-top:12px"></div>
+      <div class="controls" style="margin-top:14px">
+        <label class="field" style="flex:1;min-width:260px">参考语音对应的文字（真神经克隆必填）
+          <input type="text" id="clone-ref-text" placeholder="把参考语音里说的话原样打出来，如：你好，我是小明，今天天气不错">
+        </label>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn" id="clone-neural" disabled>🧠 真神经克隆朗读</button>
+        <button class="btn green" id="clone-neural-download" disabled>⬇ 下载克隆音频</button>
+        <span class="meta" id="clone-neural-meta">真神经克隆由 CosyVoice2 云端合成，参考语音会上传到硅基流动服务器；轻量克隆则全程本地。</span>
+      </div>
+      <div id="clone-neural-audio" style="margin-top:12px"></div>
+
     </div>
     <p class="tip">💡 小技巧：语音列表来自你的设备系统；如果当前浏览器没有系统语音（如某些内置浏览器），点「🤖 AI 神经语音生成」用 Piper 中文模型本地合成，还能下载 WAV（首次下载约 90MB，走国内镜像，之后缓存）。克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
   </section>
@@ -2025,6 +2037,7 @@ function cloneApplyProfile(profile){
  $("#clone-meta").innerHTML=`克隆档案已生成 ✅ ${pitchText} · 参考时长 ${profile.duration.toFixed(1)} 秒，已自动匹配音高/语速/音色`;
 }
 async function cloneLoad(file){
+ tts.cloneFile=file;
  try{
    const profile=await cloneAnalyze(file);
    const box=$("#clone-audio");box.innerHTML="";
@@ -2058,6 +2071,45 @@ $("#clone-record").onclick=async()=>{
  }catch(e){console.warn(e);toast("无法使用麦克风，请检查浏览器权限，或上传语音文件")}
 };
 $("#clone-apply").onclick=ttsSpeak;
+let cloneNeuralBlob=null;
+$("#clone-neural").onclick=async()=>{
+ const text=$("#tts-text").value.trim();
+ const refText=$("#clone-ref-text").value.trim();
+ if(!tts.cloneFile){toast("先上传或录制参考语音");return}
+ if(!text){toast("先输入要朗读的文字");return}
+ if(!refText){toast("请填写参考语音对应的文字");$("#clone-ref-text").focus();return}
+ $("#clone-neural").disabled=true;$("#clone-neural-download").disabled=true;
+ $("#clone-neural-meta").textContent="🧠 正在真神经克隆合成…（云端 CosyVoice2，约几秒到十几秒）";
+ try{
+   const dataUrl=await new Promise((resolve,reject)=>{
+     const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(tts.cloneFile);
+   });
+   const resp=await fetch("/api/clone-tts",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({text,refText,audio:dataUrl,speed:+$("#tts-rate").value})});
+   if(!resp.ok){
+     const err=await resp.json().catch(()=>({}));
+     throw new Error(err.message||("合成失败（"+resp.status+"）"));
+   }
+   cloneNeuralBlob=await resp.blob();
+   const box=$("#clone-neural-audio");box.innerHTML="";
+   const audio=document.createElement("audio");
+   audio.src=URL.createObjectURL(cloneNeuralBlob);audio.controls=true;audio.style.width="100%";
+   box.appendChild(audio);audio.play().catch(()=>{});
+   $("#clone-neural-download").disabled=false;
+   $("#clone-neural-meta").textContent=`真神经克隆完成 ✅ MP3 · ${fmtSize(cloneNeuralBlob.size)}，可播放或下载`;
+ }catch(e){
+   console.warn(e);
+   $("#clone-neural-meta").textContent="⚠️ "+(e.message||e);
+   toast("真神经克隆失败，看克隆区说明");
+ }
+ $("#clone-neural").disabled=false;
+};
+$("#clone-neural-download").onclick=()=>{
+ if(!cloneNeuralBlob)return;
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(cloneNeuralBlob);a.download="克隆语音.mp3";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
 $("#clone-clear").onclick=()=>{
  tts.clone=null;
  $("#tts-pitch").value=1;$("#tts-pitch-val").textContent="1.0";

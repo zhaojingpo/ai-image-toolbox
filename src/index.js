@@ -52,6 +52,36 @@ export default {
       headers.set("Cross-Origin-Resource-Policy", "cross-origin");
       return new Response(resp.body, { status: resp.status, headers });
     }
+    if (url.pathname === '/api/clone-tts' && request.method === 'POST') {
+    if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'真神经克隆尚未配置密钥'}, {status:501});
+    let body;
+    try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
+    const text = (body.text||'').trim();
+    const refText = (body.refText||'').trim();
+    const audio = body.audio||'';
+    if (!text || text.length > 1000) return Response.json({error:'bad_text', message:'文字需在 1–1000 字之间'}, {status:400});
+    if (!refText) return Response.json({error:'bad_ref_text', message:'请填写参考语音对应的文字'}, {status:400});
+    if (!audio.startsWith('data:audio/') || audio.length > 8*1024*1024) return Response.json({error:'bad_audio', message:'参考语音需为音频文件且小于约 6MB'}, {status:400});
+    const headers = {Authorization:'Bearer '+env.SILICONFLOW_API_KEY, 'Content-Type':'application/json'};
+    const name = 'clone-' + Date.now().toString(36);
+    const up = await fetch('https://api.siliconflow.cn/v1/uploads/audio/voice', {method:'POST', headers,
+      body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', customName:name, text:refText, audio})});
+    const upData = await up.json().catch(()=>({}));
+    if (!up.ok || !upData.uri) return Response.json({error:'upload_failed', message:(upData.message||upData.error||'参考语音上传失败')+''}, {status:502});
+    try {
+      const sp = await fetch('https://api.siliconflow.cn/v1/audio/speech', {method:'POST', headers,
+        body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', input:text, voice:upData.uri,
+          response_format:'mp3', speed: Math.min(2, Math.max(0.5, +body.speed||1))})});
+      if (!sp.ok) {
+        const err = await sp.json().catch(()=>({}));
+        return Response.json({error:'speech_failed', message:(err.message||err.error||'合成失败')+''}, {status:502});
+      }
+      return new Response(sp.body, {headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
+    } finally {
+      fetch('https://api.siliconflow.cn/v1/audio/voice/deletions', {method:'POST', headers,
+        body: JSON.stringify({uri:upData.uri})}).catch(()=>{});
+    }
+  }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
