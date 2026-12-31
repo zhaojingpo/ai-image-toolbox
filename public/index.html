@@ -563,7 +563,7 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
       </div>
       <div id="clone-audio" style="margin-top:12px"></div>
     </div>
-    <p class="tip">💡 小技巧：语音列表来自你的设备系统；如果当前浏览器没有系统语音（如某些内置浏览器），点「🤖 AI 神经语音生成」用 Piper 中文模型本地合成，还能下载 WAV（首次下载约 48MB，走国内镜像，之后缓存）。克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
+    <p class="tip">💡 小技巧：语音列表来自你的设备系统；如果当前浏览器没有系统语音（如某些内置浏览器），点「🤖 AI 神经语音生成」用 Piper 中文模型本地合成，还能下载 WAV（首次下载约 90MB，走国内镜像，之后缓存）。克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
   </section>
 
   <section class="features">
@@ -888,7 +888,7 @@ const AI_INFO={
    "等有轻量本地模型了再升级这个工具"]},
  tts:{title:"🗣️ 开启语音克隆分析？",available:true,points:[
    "🎙️ 上传或录制一段 5–30 秒参考语音，本地分析<b>音高、语速、音色</b>生成克隆档案",
-   "⬇️ 克隆分析<b>不用下载模型</b>；AI 神经语音生成首次下载 Piper 中文模型约 48MB（走 hf-mirror 国内镜像，之后缓存）",
+   "⬇️ 克隆分析<b>不用下载模型</b>；AI 神经语音生成首次下载 Piper 中文模型约 90MB（走 hf-mirror 国内镜像，之后缓存）",
    "✨ 朗读时自动匹配接近的音高、语速和系统音色",
    "📌 这是轻量音色匹配克隆；真神经克隆模型约 1.5GB 且需电脑显卡，不适合手机/大陆网络"]},
  ico:{title:"🎯 ICO 图标不需要真 AI",available:false,points:[
@@ -2043,7 +2043,7 @@ $("#tts-ai").onclick=async()=>{
      progress("正在加载 AI 语音引擎…",10);
      piperModule=await importWithFallback("/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm");
    }
-   progress("正在生成 AI 语音（首次需下载模型约 48MB）…",25);
+   progress("正在生成 AI 语音（首次需下载模型约 90MB）…",25);
    const onProgress=p=>{
      if(p&&p.total)progress(`首次下载 AI 语音模型 ${Math.round(p.loaded/p.total*100)}%（之后缓存本地）`,25+p.loaded/p.total*55);
    };
@@ -2051,17 +2051,17 @@ $("#tts-ai").onclick=async()=>{
    if(piperModule.TtsSession){
      // 引擎文件全部经本站域名代理，避免直连海外 CDN 失败
      const session=await piperModule.TtsSession.create({
-       voiceId:"zh_CN-huayan-x_low",
+       voiceId:"zh_CN-huayan-medium",
        progress:onProgress,
        wasmPaths:{
-         onnxWasm:location.origin+"/proxy/cdn/cdnjs/ajax/libs/onnxruntime-web/1.18.0/",
+         onnxWasm:location.origin+"/proxy/cdn/npm/onnxruntime-web@1.22.0/dist/",
          piperData:location.origin+"/proxy/cdn/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data",
          piperWasm:location.origin+"/proxy/cdn/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
        },
      });
      wav=await session.predict(text);
    }else{
-     wav=await piperModule.predict({text,voiceId:"zh_CN-huayan-x_low"},onProgress);
+     wav=await piperModule.predict({text,voiceId:"zh_CN-huayan-medium"},onProgress);
    }
    ttsAiBlob=wav;
    const box=$("#tts-audio");box.innerHTML="";
