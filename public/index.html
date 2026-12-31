@@ -697,7 +697,7 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
   <!-- 15 标题文案 -->
   <section class="panel" id="panel-copywriting">
     <div class="panel-head"><h2>标题文案<span class="grad">生成</span></h2><span class="chip">AI 大模型 · 需口令</span>
-      <p>输入主题，AI 生成爆款标题、口播稿、话题标签，或润色你的文案。需要克隆同款访问口令。</p></div>
+      <p>输入主题，AI 生成爆款标题、口播稿、话题标签，或润色你的文案。需要克隆同款访问验证码。</p></div>
     <div class="controls">
       <label class="field">类型<select id="copy-kind">
         <option value="titles">🔥 爆款标题 ×10</option>
@@ -839,7 +839,7 @@ const TOOLS=[
  {id:"subtitle",icon:"💬",name:"视频字幕",desc:"视频语音自动识别成字幕，导出 SRT。",color:"linear-gradient(135deg,#4facfe,#22e58a)",tags:["⚡ 极速","🤖 Whisper"]},
  {id:"grid",icon:"🧩",name:"九宫格+表情包",desc:"一张图切九宫格发朋友圈，或加字做表情包。",color:"linear-gradient(135deg,#a8e063,#ffb35c)",tags:["⚡ 极速","📦 ZIP"]},
  {id:"qrcode",icon:"🔳",name:"二维码生成",desc:"网址/文字生成二维码，可改颜色加中心文字。",color:"linear-gradient(135deg,#232526,#414345)",tags:["⚡ 极速"]},
- {id:"copywriting",icon:"✍️",name:"标题文案",desc:"AI 生成爆款标题、口播稿、话题标签。",color:"linear-gradient(135deg,#ff5ca8,#ffb35c)",tags:["🤖 大模型","🔐 需口令"]},
+ {id:"copywriting",icon:"✍️",name:"标题文案",desc:"AI 生成爆款标题、口播稿、话题标签。",color:"linear-gradient(135deg,#ff5ca8,#ffb35c)",tags:["🤖 大模型","🔐 需验证码"]},
  {id:"gif",icon:"🎞️",name:"视频转GIF",desc:"视频片段转 GIF，多图合成幻灯片视频。",color:"linear-gradient(135deg,#7c5cff,#00d4ff)",tags:["⚡ 极速"]},
  {id:"prompter",icon:"📜",name:"口播提词器",desc:"全屏大字滚动台词，录口播不忘词。",color:"linear-gradient(135deg,#00d4ff,#4facfe)",tags:["⚡ 极速"]},
  {id:"sensitive",icon:"🛡️",name:"敏感词检测",desc:"发布前查违禁词/极限词，降低限流风险。",color:"linear-gradient(135deg,#22e58a,#00a8cc)",tags:["⚡ 极速"]},
@@ -1137,7 +1137,7 @@ const AI_INFO={
    "🔒 视频/音频不上传，全程本地识别"]},
  grid:{title:"🧩 九宫格不需要真 AI",available:false,points:["切图和加字是确定性处理，极速模式秒完成"]},
  qrcode:{title:"🔳 二维码不需要真 AI",available:false,points:["二维码生成是确定性编码，极速模式秒完成"]},
- copywriting:{title:"✍️ 文案生成说明",available:false,points:["文案由云端大模型生成，需要访问口令（与克隆共用）","极速/真 AI 开关对这个工具无区别"]},
+ copywriting:{title:"✍️ 文案生成说明",available:false,points:["文案由云端大模型生成，需要访问验证码（与克隆共用）","极速/真 AI 开关对这个工具无区别"]},
  gif:{title:"🎞️ 转 GIF 不需要真 AI",available:false,points:["抽帧编码是确定性处理，极速模式本地完成"]},
  prompter:{title:"📜 提词器不需要真 AI",available:false,points:["纯前端滚动显示，极速模式即可"]},
  sensitive:{title:"🛡️ 敏感词不需要真 AI",available:false,points:["本地词库匹配，极速模式秒完成"]},
@@ -2281,7 +2281,7 @@ $("#clone-apply").onclick=ttsSpeak;
 function clonePasscode(force){
  let code=localStorage.getItem("clone-passcode")||"";
  if(!code||force){
-   code=(prompt("🔐 克隆功能需要访问口令（输一次会记住）：")||"").trim();
+   code=(prompt("🔐 克隆功能需要访问验证码（输一次会记住）：")||"").trim();
    if(code)localStorage.setItem("clone-passcode",code);
  }
  return code;

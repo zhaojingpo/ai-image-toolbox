@@ -54,7 +54,7 @@ export default {
     }
     if (url.pathname.startsWith('/api/clone-')) {
       if (!env.CLONE_PASSCODE || request.headers.get('X-Clone-Passcode') !== env.CLONE_PASSCODE)
-        return Response.json({error:'unauthorized', message:'克隆功能需要访问口令'}, {status:401});
+        return Response.json({error:'unauthorized', message:'克隆功能需要访问验证码'}, {status:401});
     }
     if (url.pathname === '/api/clone-voices' && request.method === 'GET') {
       if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'真神经克隆尚未配置密钥'}, {status:501});
@@ -130,7 +130,7 @@ export default {
     }
     if (url.pathname === '/api/copywriting' && request.method === 'POST') {
       if (!env.CLONE_PASSCODE || request.headers.get('X-Clone-Passcode') !== env.CLONE_PASSCODE)
-        return Response.json({error:'unauthorized', message:'文案生成需要访问口令'}, {status:401});
+        return Response.json({error:'unauthorized', message:'文案生成需要访问验证码'}, {status:401});
       if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'尚未配置密钥'}, {status:501});
       let body; try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
       const topic = (body.topic||'').trim().slice(0,500);
