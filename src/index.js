@@ -1,7 +1,23 @@
 // Cloudflare Worker 入口：转发静态资源并附加安全响应头。
 // 所有图片处理都在浏览器本地完成，本 Worker 不接收、不存储任何用户图片。
+const IMGLY_UPSTREAM =
+  "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/";
+
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    // AI 抠图模型代理：大陆用户只需连本站域名，由 Cloudflare 边缘回源模型文件并缓存
+    if (url.pathname.startsWith("/proxy/imgly/")) {
+      const upstream = IMGLY_UPSTREAM + url.pathname.slice("/proxy/imgly/".length);
+      const resp = await fetch(upstream, {
+        cf: { cacheEverything: true, cacheTtl: 31536000 },
+      });
+      const headers = new Headers(resp.headers);
+      headers.set("Access-Control-Allow-Origin", "*");
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+      return new Response(resp.body, { status: resp.status, headers });
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");

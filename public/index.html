@@ -683,25 +683,29 @@ const AI_INFO={
    "⬇️ 首次下载：<b>极速版约 40MB</b>（精细版约 80MB），建议 Wi-Fi 环境开启",
    "💾 下载后缓存在浏览器里，之后秒开、离线也能用，不再重复下载",
    "⏱️ 处理速度：首次约 30 秒–2 分钟（看网速和设备），之后每张约几秒–几十秒",
-   "✨ 效果：发丝、婚纱、复杂背景比极速模式干净很多；加载失败会自动降级极速模式"]},
+   "✨ 效果：发丝、婚纱、复杂背景比极速模式干净很多；加载失败会自动降级极速模式",
+   "🇨🇳 大陆网络：模型经本站域名代理下载，能打开本站一般就能下；慢的话可重试或先用极速模式"]},
  upscale:{title:"🤖 超清切换到真 AI 模式？",available:true,points:[
    "🧠 模型：<b>Swin2SR 超分辨率神经网络</b>，浏览器本地运行，免 token、图片不上传",
    "⬇️ 首次下载：<b>约 15MB</b>（模型+引擎），建议 Wi-Fi 环境开启",
    "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
    "⏱️ 处理速度：每张约 10 秒–1 分钟（看设备性能）；大图会先缩到 640px 再 AI 放大",
-   "✨ 效果：AI 重建细节，低清图/截图放大比极速模式更清晰；失败会自动降级极速模式"]},
+   "✨ 效果：AI 重建细节，低清图/截图放大比极速模式更清晰；失败会自动降级极速模式",
+   "🇨🇳 大陆网络：模型走 hf-mirror 国内镜像下载，一般可直连；慢的话可重试或先用极速模式"]},
  idphoto:{title:"🤖 证件照切换到真 AI 模式？",available:true,points:[
    "🧠 模型：<b>ISNet 神经网络</b>抠图换底，浏览器本地运行，免 token、照片不上传",
    "⬇️ 首次下载：<b>约 40MB</b>（与 AI 抠图共用同一模型，已下载过则不用再下），建议 Wi-Fi",
    "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
    "⏱️ 处理速度：首次约 30 秒–2 分钟，之后每张约几秒–几十秒",
-   "✨ 效果：头发边缘、复杂背景换底更干净；失败会自动降级极速模式"]},
+   "✨ 效果：头发边缘、复杂背景换底更干净；失败会自动降级极速模式",
+   "🇨🇳 大陆网络：模型经本站域名代理下载，能打开本站一般就能下"]},
  restore:{title:"🤖 修复切换到真 AI 模式？",available:true,points:[
    "🧠 模型：<b>Swin2SR 神经网络</b>增强细节，浏览器本地运行，免 token、照片不上传",
    "⬇️ 首次下载：<b>约 15MB</b>（与 AI 超清共用，已下载过则不用再下），建议 Wi-Fi",
    "💾 下载后缓存在浏览器里，之后秒开、离线也能用",
    "⏱️ 处理速度：每张约 10 秒–1 分钟（看设备性能）",
-   "✨ 效果：在极速修复基础上 AI 重建细节，老照片更清晰；失败会自动降级极速模式"]},
+   "✨ 效果：在极速修复基础上 AI 重建细节，老照片更清晰；失败会自动降级极速模式",
+   "🇨🇳 大陆网络：模型走 hf-mirror 国内镜像下载，一般可直连"]},
  compress:{title:"🗜️ 压缩不需要真 AI",available:false,points:[
    "压缩是<b>确定性编码算法</b>（WebP/JPG 编码），AI 模型不会让体积更小或画质更好",
    "所以这个工具只有极速模式：不用下载模型、不用等待，批量处理秒完成",
@@ -785,15 +789,27 @@ function renderCutPreview(){
  if(!cut.result){stage.innerHTML='<div class="empty">结果会出现在这里</div>';return}
  stage.appendChild(cut.result);
 }
+
+/* 大陆网络优化：库文件多镜像依次尝试（jsDelivr 官方节点 + unpkg） */
+async function importWithFallback(path){
+ const hosts=["https://fastly.jsdelivr.net","https://gcore.jsdelivr.net","https://cdn.jsdelivr.net","https://unpkg.com"];
+ let lastErr=null;
+ for(const host of hosts){
+   try{return await import(host+path)}catch(e){lastErr=e;console.warn("镜像加载失败，尝试下一个",host,e)}
+ }
+ throw lastErr||new Error("所有镜像均加载失败");
+}
 let aiCutModule=null;
 async function aiRemoveBackground(item,model,onProgress){
  if(!aiCutModule){
    onProgress("正在加载 AI 引擎…",8);
-   aiCutModule=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
+   aiCutModule=await importWithFallback("/npm/@imgly/background-removal@1.7.0/+esm");
  }
  const removeBg=aiCutModule.removeBackground||aiCutModule.default;
  const blob=await removeBg(item.file,{
-   model,device:"cpu",output:{format:"image/png",quality:1,type:"foreground"},
+   model,device:"cpu",
+   publicPath:location.origin+"/proxy/imgly/",
+   output:{format:"image/png",quality:1,type:"foreground"},
    progress:(key,current,total)=>{
      if(total>0)onProgress(`首次下载 AI 模型 ${Math.round(current/total*100)}%（之后缓存本地）`,10+current/total*70);
    }
@@ -813,12 +829,20 @@ let aiUpscaler=null;
 async function aiUpscaleCanvas(sourceCanvas,onProgress){
  if(!aiUpscaler){
    onProgress("正在加载 AI 超分引擎…",10);
-   const tf=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm");
-   aiUpscaler=await tf.pipeline("image-to-image","Xenova/swin2SR-lightweight-x2-64",{
-     progress_callback:e=>{
-       if(e&&e.status==="progress"&&e.total)
-         onProgress(`首次下载 AI 模型 ${Math.round(e.loaded/e.total*100)}%（之后缓存本地）`,12+e.loaded/e.total*55);
-     }});
+   const tf=await importWithFallback("/npm/@huggingface/transformers@3.7.2/+esm");
+   const progress_callback=e=>{
+     if(e&&e.status==="progress"&&e.total)
+       onProgress(`首次下载 AI 模型 ${Math.round(e.loaded/e.total*100)}%（之后缓存本地）`,12+e.loaded/e.total*55);
+   };
+   // 大陆优化：模型先走 hf-mirror 镜像（huggingface.co 大陆常被阻断），失败回退官方
+   try{
+     if(tf.env)tf.env.remoteHost="https://hf-mirror.com/";
+     aiUpscaler=await tf.pipeline("image-to-image","Xenova/swin2SR-lightweight-x2-64",{progress_callback});
+   }catch(mirrorErr){
+     console.warn("hf-mirror 加载失败，回退 huggingface.co",mirrorErr);
+     if(tf.env)tf.env.remoteHost="https://huggingface.co/";
+     aiUpscaler=await tf.pipeline("image-to-image","Xenova/swin2SR-lightweight-x2-64",{progress_callback});
+   }
    aiUpscaler._RawImage=tf.RawImage;
  }
  onProgress("🤖 AI 重建细节中…",72);
