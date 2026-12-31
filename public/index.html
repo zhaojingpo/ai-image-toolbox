@@ -206,9 +206,9 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
   <section class="hero">
     <span class="badge"><span class="dot"></span>永久免费 · 免登录 · 无广告 · 大多本地处理</span>
     <h1>一个网页，搞定<br><span class="grad">自媒体创作</span></h1>
-    <p>抠图、封面、字幕、配音克隆、标题文案、九宫格、二维码、提词器、敏感词、IP 检测 —— 二十大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
+    <p>抠图、封面、字幕、配音克隆、标题文案、九宫格、二维码、提词器、敏感词、IP 检测 —— 二十一大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
     <div class="hero-stats">
-      <div class="stat"><b>20 大工具</b><span>一个链接全搞定</span></div>
+      <div class="stat"><b>21 大工具</b><span>一个链接全搞定</span></div>
       <div class="stat"><b>本地优先</b><span>图片音频不上传</span></div>
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
@@ -807,6 +807,27 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
     <p class="meta" style="margin-top:10px">使用提示：提取不干净就调小「提取强度」或调大「去杂色」；印章缺笔画就调大「提取强度/红色范围」。请仅提取自己有权使用的印章。</p>
   </section>
 
+  <!-- 21 地址身份生成 -->
+  <section class="panel" id="panel-idgen">
+    <div class="panel-head"><h2>各国地址<span class="grad">身份生成</span></h2><span class="chip">本地随机生成</span>
+      <p>一键生成美国、日本、英国、德国、法国、新加坡、韩国的随机姓名、地址、电话、邮箱等测试数据，适合开发测试、表单填充演示。</p></div>
+    <div class="controls">
+      <label class="field">国家/地区<select id="idgen-country">
+        <option value="us">🇺🇸 美国</option><option value="jp">🇯🇵 日本</option>
+        <option value="uk">🇬🇧 英国</option><option value="de">🇩🇪 德国</option>
+        <option value="fr">🇫🇷 法国</option><option value="sg">🇸🇬 新加坡</option>
+        <option value="kr">🇰🇷 韩国</option>
+      </select></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="idgen-run">🎲 重新生成</button>
+      <button class="btn ghost" id="idgen-copy" disabled>📋 复制全部</button>
+      <span class="meta" id="idgen-meta"></span>
+    </div>
+    <div id="idgen-result" style="margin-top:14px"></div>
+    <p class="meta" style="margin-top:12px">⚠️ 以上为随机生成的虚构测试数据，证件号仅为格式示例、不保证真实有效，请勿用于冒充他人或任何违法用途。</p>
+  </section>
+
   <section class="features">
     <div class="feature"><div class="ico">🔒</div><h3>隐私优先，本地处理</h3><p>所有图片都在你的浏览器里用 Canvas 处理，不上传任何服务器，关掉页面即无痕迹。证件照、私人照片放心用。</p></div>
     <div class="feature"><div class="ico">⚡</div><h3>批量 + 打包下载</h3><p>压缩、加水印、改尺寸都支持多张批量处理，一键打包 ZIP，不用一张张点下载。</p></div>
@@ -868,6 +889,7 @@ const TOOLS=[
  {id:"sensitive",icon:"🛡️",name:"敏感词检测",desc:"发布前查违禁词/极限词，降低限流风险。",color:"linear-gradient(135deg,#22e58a,#00a8cc)",tags:["⚡ 极速"]},
  {id:"ipcheck",icon:"🌐",name:"IP 检测",desc:"查出口 IP 位置、运营商与纯净度。",color:"linear-gradient(135deg,#414345,#7c5cff)",tags:["⚡ 极速","🔍 纯净度"]},
  {id:"seal",icon:"🔴",name:"印章提取",desc:"红色印章抠成透明 PNG，颜色校准、去杂色。",color:"linear-gradient(135deg,#ff5c5c,#c40000)",tags:["⚡ 极速","🎯 颜色校准"]},
+ {id:"idgen",icon:"🪪",name:"地址身份生成",desc:"美/日/英/德/法/新加坡/韩国随机地址身份（测试数据）。",color:"linear-gradient(135deg,#4facfe,#7c5cff)",tags:["⚡ 极速","🌍 7 国"]},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -1167,6 +1189,7 @@ const AI_INFO={
  sensitive:{title:"🛡️ 敏感词不需要真 AI",available:false,points:["本地词库匹配，极速模式秒完成"]},
  ipcheck:{title:"🌐 IP 检测不需要真 AI",available:false,points:["查询 IP 归属与运营商信息，纯净度为启发式判断"]},
  seal:{title:"🔴 印章提取不需要真 AI",available:false,points:["红色通道分离+颜色校准是确定性算法，极速模式本地完成，文件不上传"]},
+ idgen:{title:"🪪 地址身份生成不需要真 AI",available:false,points:["本地随机生成测试数据，极速模式秒完成"]},
 };
 let pendingAiTool=null;
 function buildModeBars(){
@@ -3066,6 +3089,54 @@ bindRange("#seal-feather","#seal-feather-val",v=>v);
 $("#seal-download").onclick=()=>{
  if(seal.canvas)seal.canvas.toBlob(b=>downloadBlob(b,"印章-透明.png"),"image/png");
 };
+
+
+/* ===== 各国地址/身份生成器（随机测试数据） ===== */
+const IDGEN={
+ us:{label:"🇺🇸 美国",male:["James","John","Robert","Michael","William","David","Richard","Joseph","Thomas","Charles","Daniel","Matthew"],female:["Mary","Patricia","Jennifer","Linda","Elizabeth","Susan","Jessica","Sarah","Karen","Nancy","Lisa","Betty"],last:["Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez","Wilson","Anderson"],streets:["Main Street","Oak Avenue","Maple Drive","Cedar Lane","Elm Street","Washington Avenue","Lincoln Street","Park Avenue","Hillcrest Drive","Sunset Boulevard"],cities:[["New York","NY","10001"],["Los Angeles","CA","90001"],["Chicago","IL","60601"],["Houston","TX","77001"],["Phoenix","AZ","85001"],["Seattle","WA","98101"],["Denver","CO","80201"],["Miami","FL","33101"],["Boston","MA","02101"],["Austin","TX","78701"]],phone:()=>`+1 ${rnd(200,989)}-${rnd(200,989)}-${String(rnd(1000,9999))}`,idLabel:"SSN（测试格式）",id:()=>`9${rnd(10,99)}-${rnd(10,99)}-${rnd(1000,9999)}`},
+ jp:{label:"🇯🇵 日本",male:["健","翔","大翔","蓮","颯太","悠真","陽翔","湊","樹","大和"],female:["葵","凛","澪","結菜","陽葵","杏","莉子","美咲","花","さくら"],last:["佐藤","鈴木","高橋","田中","伊藤","渡辺","山本","中村","小林","加藤"],streets:["桜通り","中央通り","本町","駅前通り","海岸通り","山手通り"],cities:[["東京都","新宿区","160-0023"],["大阪府","大阪市北区","530-0001"],["神奈川県","横浜市西区","220-0011"],["愛知県","名古屋市中区","460-0008"],["福岡県","福岡市博多区","812-0011"],["北海道","札幌市中央区","060-0001"],["京都府","京都市中京区","604-8005"]],phone:()=>`+81 90-${rnd(1000,9999)}-${rnd(1000,9999)}`,idLabel:"マイナンバー（测试格式）",id:()=>`${rnd(1000,9999)} ${rnd(1000,9999)} ${rnd(1000,9999)}`},
+ uk:{label:"🇬🇧 英国",male:["Oliver","George","Harry","Jack","Jacob","Noah","Charlie","Thomas","Oscar","William"],female:["Olivia","Amelia","Isla","Ava","Grace","Sophia","Freya","Ivy","Ella","Mia"],last:["Smith","Jones","Taylor","Brown","Williams","Wilson","Johnson","Davies","Robinson","Wright"],streets:["High Street","Station Road","Church Lane","Victoria Road","Green Lane","Manor Road","Queens Road","Kingsway"],cities:[["London","","SW1A 1AA"],["Manchester","","M1 1AE"],["Birmingham","","B1 1BB"],["Leeds","","LS1 1UR"],["Glasgow","","G1 1XW"],["Liverpool","","L1 1JD"],["Bristol","","BS1 1AA"],["Edinburgh","","EH1 1YZ"]],phone:()=>`+44 7${rnd(100,999)} ${rnd(100000,999999)}`,idLabel:"National Insurance（测试格式）",id:()=>`${pick("ABCEGHJKLMNPRSTWXYZ".split(""))}${pick("ABCEGHJKLMNPRSTWXYZ".split(""))} ${rnd(10,99)} ${rnd(10,99)} ${rnd(10,99)} ${pick(["A","B","C","D"])}`},
+ de:{label:"🇩🇪 德国",male:["Lukas","Leon","Finn","Paul","Jonas","Elias","Ben","Noah","Felix","Maximilian"],female:["Mia","Emma","Hannah","Sophia","Emilia","Lina","Ella","Mila","Lea","Marie"],last:["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker","Hoffmann","Schulz"],streets:["Hauptstraße","Bahnhofstraße","Gartenstraße","Schulstraße","Bergstraße","Lindenstraße","Ringstraße"],cities:[["Berlin","","10115"],["Hamburg","","20095"],["München","Bayern","80331"],["Köln","Nordrhein-Westfalen","50667"],["Frankfurt am Main","Hessen","60311"],["Stuttgart","Baden-Württemberg","70173"],["Düsseldorf","Nordrhein-Westfalen","40213"]],phone:()=>`+49 15${rnd(1,9)} ${rnd(1000000,9999999)}`,idLabel:"Steuer-ID（测试格式）",id:()=>`${rnd(10,99)} ${rnd(100,999)} ${rnd(100,999)} ${rnd(100,999)}`},
+ fr:{label:"🇫🇷 法国",male:["Lucas","Hugo","Louis","Gabriel","Raphaël","Arthur","Jules","Adam","Maël","Liam"],female:["Jade","Louise","Emma","Ambre","Alba","Rose","Alice","Romy","Anna","Lina"],last:["Martin","Bernard","Dubois","Thomas","Robert","Richard","Petit","Durand","Leroy","Moreau"],streets:["Rue de la Paix","Rue Victor Hugo","Avenue des Champs","Rue du Commerce","Rue des Lilas","Boulevard Saint-Michel"],cities:[["Paris","Île-de-France","75001"],["Lyon","Auvergne-Rhône-Alpes","69001"],["Marseille","Provence-Alpes-Côte d'Azur","13001"],["Toulouse","Occitanie","31000"],["Nantes","Pays de la Loire","44000"],["Bordeaux","Nouvelle-Aquitaine","33000"],["Lille","Hauts-de-France","59000"]],phone:()=>`+33 6 ${rnd(10,99)} ${rnd(10,99)} ${rnd(10,99)} ${rnd(10,99)}`,idLabel:"NIR（测试格式）",id:()=>`${rnd(1,2)} ${rnd(60,99)} ${String(rnd(1,12)).padStart(2,"0")} ${rnd(10,95)} ${rnd(100,999)} ${rnd(100,999)} ${rnd(10,99)}`},
+ sg:{label:"🇸🇬 新加坡",male:["Wei Jie","Jun Kai","Marcus","Daniel","Ryan","Ethan","Lucas","Aaron","Jason","Kevin"],female:["Xin Yi","Jia Ying","Sarah","Rachel","Nicole","Chloe","Emma","Sophia","Grace","Megan"],last:["Tan","Lim","Lee","Ng","Ong","Wong","Goh","Chan","Koh","Teo"],streets:["Orchard Road","Bukit Timah Road","Tampines Street","Ang Mo Kio Avenue","Jurong East Street","Clementi Avenue","Bedok North Road"],cities:[["Singapore","","238858"],["Singapore","","569933"],["Singapore","","310123"],["Singapore","","609601"],["Singapore","","120315"],["Singapore","","460123"]],phone:()=>`+65 ${pick([8,9])}${rnd(100,999)} ${rnd(1000,9999)}`,idLabel:"NRIC（测试格式）",id:()=>`${pick(["S","T"])}${rnd(1000000,9999999)}${pick("ABCDEFGHIZJ".split(""))}`},
+ kr:{label:"🇰🇷 韩国",male:["민준","서준","도윤","예준","시우","하준","주원","지호","준우","현우"],female:["서연","서윤","지우","서현","하은","하윤","민서","지민","채원","수아"],last:["김","이","박","최","정","강","조","윤","장","임"],streets:["테헤란로","강남대로","세종대로","해운대로","중앙로","대학로"],cities:[["서울특별시","강남구","06236"],["서울특별시","마포구","04031"],["부산광역시","해운대구","48094"],["인천광역시","연수구","21984"],["대구광역시","중구","41911"],["대전광역시","유성구","34134"],["광주광역시","서구","61947"]],phone:()=>`+82 10-${rnd(1000,9999)}-${rnd(1000,9999)}`,idLabel:"주민등록번호（测试格式）",id:()=>`${rnd(60,99)}${String(rnd(1,12)).padStart(2,"0")}${String(rnd(1,28)).padStart(2,"0")}-${rnd(1,4)}${rnd(100000,999999)}`},
+};
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+let idgenText="";
+function idgenGenerate(){
+ const code=$("#idgen-country").value,c=IDGEN[code];
+ const female=Math.random()<0.5;
+ const first=pick(female?c.female:c.male),last=pick(c.last);
+ const name=(code==="jp"||code==="kr")?last+first:first+" "+last;
+ const year=rnd(1965,2005),month=rnd(1,12),day=rnd(1,28);
+ const dob=`${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+ const age=new Date().getFullYear()-year;
+ const [city,region,zip]=pick(c.cities);
+ const streetNo=rnd(1,999),street=pick(c.streets);
+ let address;
+ if(code==="jp")address=`〒${zip} ${city}${region} ${street} ${rnd(1,9)}-${rnd(1,30)}-${rnd(1,30)}`;
+ else if(code==="kr")address=`${city} ${region} ${street} ${streetNo} (${zip})`;
+ else if(code==="sg")address=`${streetNo} ${street}, Singapore ${zip}`;
+ else address=`${streetNo} ${street}, ${city}${region?", "+region:""} ${zip}`;
+ const email=(first+"."+last).toLowerCase().replace(/[^a-z.]/g,"")||"user";
+ const rows=[
+  ["国家/地区",c.label],["姓名",name],["性别",female?"女":"男"],
+  ["出生日期",`${dob}（${age} 岁）`],["地址",address],
+  ["邮编",zip],["电话",c.phone()],
+  ["邮箱",`${email}${rnd(10,99)}@example.com`],
+  [c.idLabel,c.id()],
+ ];
+ idgenText=rows.map(r=>r[0]+"："+r[1]).join("\n");
+ $("#idgen-result").innerHTML=rows.map(r=>
+   `<p class="meta" style="font-size:15px;margin:7px 0"><b>${r[0]}：</b>${r[1]}</p>`).join("");
+ $("#idgen-copy").disabled=false;
+ $("#idgen-meta").textContent="已生成 ✅ 随机测试数据，非真实个人信息";
+}
+$("#idgen-run").onclick=idgenGenerate;
+$("#idgen-country").addEventListener("change",idgenGenerate);
+$("#idgen-copy").onclick=()=>{navigator.clipboard.writeText(idgenText);toast("📋 已复制全部信息")};
+idgenGenerate();
 
 </script>
 </body>
