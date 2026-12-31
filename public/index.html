@@ -532,6 +532,19 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
     <div class="panel-head"><h2>文字转语音，<span class="grad">还能克隆你的声音</span></h2><span class="chip">本地处理 · 不上传</span>
       <p>输入文字即可朗读，支持中文/英文、语速音调调节、长文本自动分句。还可以上传一段你的语音，分析音高和语速生成克隆音色，用接近你的声音朗读。</p></div>
     <textarea class="tts-text" id="tts-text" placeholder="在这里输入要朗读的文字…">你好，我是 AI 图像工具箱。现在我可以把文字读给你听，还能学习你的声音哦。</textarea>
+    <div class="preset-row" id="tts-presets" style="margin-top:16px">
+      <span class="meta" style="margin-right:4px">🎭 常用音色：</span>
+      <button class="btn ghost preset" data-preset="wukong">🐵 孙悟空</button>
+      <button class="btn ghost preset" data-preset="male-anchor">🎙️ 男播音员</button>
+      <button class="btn ghost preset" data-preset="female-anchor">🎙️ 女播音员</button>
+      <button class="btn ghost preset" data-preset="gentle">🌸 温柔女声</button>
+      <button class="btn ghost preset" data-preset="uncle">🧔 磁性大叔</button>
+      <button class="btn ghost preset" data-preset="loli">🍭 可爱萝莉</button>
+      <button class="btn ghost preset" data-preset="robot">🤖 机器人</button>
+      <button class="btn ghost preset" data-preset="grandpa">👴 老爷爷</button>
+      <button class="btn ghost preset" data-preset="grandma">👵 老奶奶</button>
+      <button class="btn ghost preset" data-preset="default">⚡ 默认</button>
+    </div>
     <div class="controls" style="margin-top:18px">
       <label class="field">语音<select id="tts-voice" style="max-width:320px"></select></label>
       <label class="field">语速 <span class="val" id="tts-rate-val">1.0</span><input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1"></label>
@@ -1890,6 +1903,42 @@ function ttsResetButtons(msg){
  $("#tts-play").disabled=false;$("#tts-pause").disabled=true;$("#tts-stop").disabled=true;
  if(msg)$("#tts-meta").textContent=msg;
 }
+const TTS_PRESETS={
+ "wukong":{name:"孙悟空",pitch:1.7,rate:1.2,gender:"male"},
+ "male-anchor":{name:"男播音员",pitch:0.85,rate:0.95,gender:"male"},
+ "female-anchor":{name:"女播音员",pitch:1.1,rate:0.95,gender:"female"},
+ "gentle":{name:"温柔女声",pitch:1.2,rate:0.9,gender:"female"},
+ "uncle":{name:"磁性大叔",pitch:0.7,rate:0.9,gender:"male"},
+ "loli":{name:"可爱萝莉",pitch:1.8,rate:1.1,gender:"female"},
+ "robot":{name:"机器人",pitch:0.5,rate:0.85,gender:null},
+ "grandpa":{name:"老爷爷",pitch:0.65,rate:0.8,gender:"male"},
+ "grandma":{name:"老奶奶",pitch:1.3,rate:0.8,gender:"female"},
+ "default":{name:"默认",pitch:1,rate:1,gender:null},
+};
+function ttsPickVoice(gender){
+ if(!gender||!tts.voices.length)return;
+ const femaleHints=/female|woman|xiaoxiao|xiaoyi|yaoyao|huihui|tingting|meijia|sinji|yuna|zira|samantha|aria|jenny|晓|婷|瑶|慧|美|女/i;
+ const maleHints=/male|man|yunyang|yunxi|yunjian|kangkang|danny|daniel|david|guy|christopher|云|康|男/i;
+ const zh=tts.voices.map((v,i)=>({v,i})).filter(x=>/^zh/i.test(x.v.lang));
+ const pool=zh.length?zh:tts.voices.map((v,i)=>({v,i}));
+ const hints=gender==="female"?femaleHints:maleHints;
+ const other=gender==="female"?maleHints:femaleHints;
+ const hit=pool.find(x=>hints.test(x.v.name))||pool.find(x=>!other.test(x.v.name));
+ if(hit)$("#tts-voice").value=String(hit.i);
+}
+document.querySelectorAll("#tts-presets .preset").forEach(btn=>{
+ btn.onclick=()=>{
+  const preset=TTS_PRESETS[btn.dataset.preset];
+  if(!preset)return;
+  $("#tts-pitch").value=preset.pitch;
+  $("#tts-pitch-val").textContent=preset.pitch.toFixed(1);
+  $("#tts-rate").value=preset.rate;
+  $("#tts-rate-val").textContent=preset.rate.toFixed(1);
+  ttsPickVoice(preset.gender);
+  document.querySelectorAll("#tts-presets .preset").forEach(b=>b.classList.toggle("active-preset",b===btn));
+  toast(`🎭 已切换「${preset.name}」音色，点开始朗读试试`);
+ };
+});
 $("#tts-play").onclick=ttsSpeak;
 $("#tts-pause").onclick=()=>{
  if(speechSynthesis.paused){speechSynthesis.resume();$("#tts-pause").textContent="⏸ 暂停";$("#tts-meta").textContent="继续朗读…"}
