@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸</title>
+<title>AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频</title>
 <meta name="description" content="免费、免登录、无广告的在线图片工具箱：AI抠图、无损放大、证件照、批量压缩、老照片修复、加/去水印、批量改尺寸。全部在浏览器本地处理，图片不上传服务器。">
 <meta name="theme-color" content="#070812">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M28 68 L44 42 L56 58 L64 48 L76 68 Z' fill='white'/%3E%3Ccircle cx='66' cy='32' r='8' fill='white'/%3E%3C/svg%3E">
@@ -157,6 +157,13 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
 .mode-btn.on-fast{color:#04240f;background:linear-gradient(120deg,#0fbf72,#22e58a);border-color:transparent;box-shadow:0 8px 22px rgba(34,229,138,.35)}
 .mode-btn.on-ai{color:#fff;background:var(--grad2);border-color:transparent;box-shadow:0 8px 22px rgba(255,92,168,.4)}
 .mode-bar .mode-hint{font-size:12.5px;color:var(--muted2);flex-basis:100%}
+.size-checks{display:flex;gap:8px;flex-wrap:wrap}
+.size-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:.2s}
+.size-checks label:has(input:checked){border-color:transparent;background:var(--grad);color:#fff;font-weight:750}
+.size-checks input{accent-color:#fff;width:15px;height:15px}
+.ico-previews{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
+.ico-previews figure{text-align:center;color:var(--muted2);font-size:12px}
+.ico-previews img{display:block;margin:0 auto 6px;image-rendering:auto}
 .modal-mask{position:fixed;inset:0;background:rgba(4,5,14,.72);backdrop-filter:blur(6px);z-index:120;display:none;place-items:center;padding:20px}
 .modal-mask.show{display:grid}
 .modal{max-width:480px;width:100%;border:1px solid rgba(255,92,168,.45);border-radius:22px;background:linear-gradient(170deg,#171a38,#0d0f26);padding:28px;box-shadow:var(--shadow);animation:rise .35s ease}
@@ -181,9 +188,9 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
   <section class="hero">
     <span class="badge"><span class="dot"></span>永久免费 · 免登录 · 无广告 · 本地处理不上传</span>
     <h1>一个网页，搞定<br><span class="grad">所有图片处理</span></h1>
-    <p>抠图、超清放大、证件照、批量压缩、老照片修复、加 / 去水印、批量改尺寸 —— 七大工具全部在你的浏览器里运行，照片不会离开你的设备。</p>
+    <p>抠图、超清放大、证件照、批量压缩、老照片修复、加 / 去水印、批量改尺寸、ICO 图标制作、视频提取音频 —— 九大工具全部在你的浏览器里运行，文件不会离开你的设备。</p>
     <div class="hero-stats">
-      <div class="stat"><b>7 大工具</b><span>一个链接全搞定</span></div>
+      <div class="stat"><b>9 大工具</b><span>一个链接全搞定</span></div>
       <div class="stat"><b>0 上传</b><span>本地处理更隐私</span></div>
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
@@ -422,6 +429,80 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
     </div>
   </section>
 
+
+  <section class="panel" id="panel-ico">
+    <div class="panel-head"><h2>ICO 图标制作，<span class="grad">多尺寸一键打包</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>上传一张图片，勾选需要的尺寸，生成标准 .ico 图标文件：Windows 桌面/任务栏、软件图标、网站 favicon 都能用。建议用正方形、主体居中的 PNG。</p></div>
+    <div class="drop" data-drop="ico"><div class="big-ico">🎯</div><h3>拖放图片到此处，或点击选择</h3><p>正方形透明 PNG 效果最佳</p>
+      <div class="formats"><span>PNG</span><span>JPG</span><span>WebP</span></div></div>
+    <div class="controls" style="margin-top:20px">
+      <label class="field">包含尺寸（可多选）<div class="size-checks" id="ico-sizes">
+        <label><input type="checkbox" value="16" checked>16×16</label>
+        <label><input type="checkbox" value="24">24×24</label>
+        <label><input type="checkbox" value="32" checked>32×32</label>
+        <label><input type="checkbox" value="48" checked>48×48</label>
+        <label><input type="checkbox" value="64">64×64</label>
+        <label><input type="checkbox" value="128">128×128</label>
+        <label><input type="checkbox" value="256" checked>256×256</label>
+      </div></label>
+      <label class="field">适配方式<select id="ico-fit">
+        <option value="contain" selected>等比缩放 + 透明留白</option>
+        <option value="cover">等比裁切填满</option>
+        <option value="stretch">自由拉伸</option>
+      </select></label>
+      <label class="field">留白背景<select id="ico-bg">
+        <option value="transparent" selected>透明</option>
+        <option value="#ffffff">白色</option>
+        <option value="#000000">黑色</option>
+      </select></label>
+    </div>
+    <div class="preview-grid">
+      <div class="preview-box"><h4>原图</h4><div class="stage" id="ico-original"><div class="empty">还没有图片</div></div></div>
+      <div class="preview-box"><h4>图标预览（各尺寸）</h4><div class="stage checker" id="ico-stage"><div class="empty">结果会出现在这里</div></div></div>
+    </div>
+    <div class="progress" id="ico-progress"><i></i></div>
+    <div class="actions">
+      <button class="btn ghost" id="ico-demo">🎨 试用示例图</button>
+      <button class="btn" id="ico-run" disabled>🎯 生成 ICO</button>
+      <button class="btn green" id="ico-download" disabled>⬇ 下载 .ico</button>
+      <span class="meta" id="ico-meta"></span>
+    </div>
+    <p class="tip">💡 小技巧：16×16 是浏览器标签页 favicon，32×32 是桌面小图标，48×48 是任务栏/中等图标，256×256 是大图标视图。ICO 内每个尺寸都是 PNG 压缩，现代 Windows 和浏览器都支持。</p>
+  </section>
+
+  <section class="panel" id="panel-videoaudio">
+    <div class="panel-head"><h2>视频提取音频，<span class="grad">MP3 / WAV 一键导出</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>把视频里的声音提取出来：录屏、课程、MV、会议录像都能提。支持裁剪起止时间，导出 MP3（体积小）或 WAV（无损）。全程本地解码，视频不上传。</p></div>
+    <div class="drop" id="va-drop"><div class="big-ico">🎬</div><h3>拖放视频到此处，或点击选择</h3><p>MP4 / WebM / MOV 等浏览器可播放的视频</p>
+      <div class="formats"><span>MP4</span><span>WebM</span><span>MOV</span><span>MKV*</span></div></div>
+    <input type="file" id="va-picker" accept="video/*,.mkv,.mov,.avi" hidden>
+    <div class="controls" style="margin-top:20px">
+      <label class="field">导出格式<select id="va-format">
+        <option value="mp3" selected>MP3（推荐，体积小）</option>
+        <option value="wav">WAV（无损，体积大）</option>
+      </select></label>
+      <label class="field" id="va-bitrate-field">MP3 码率<select id="va-bitrate">
+        <option value="128">128 kbps</option>
+        <option value="192" selected>192 kbps</option>
+        <option value="320">320 kbps</option>
+      </select></label>
+      <label class="field">开始时间（秒）<input type="number" id="va-start" value="0" min="0" step="0.1" style="width:105px"></label>
+      <label class="field">结束时间（秒，0=到结尾）<input type="number" id="va-end" value="0" min="0" step="0.1" style="width:125px"></label>
+    </div>
+    <div class="preview-grid">
+      <div class="preview-box"><h4>视频预览</h4><div class="stage" id="va-stage"><div class="empty">还没有视频</div></div></div>
+      <div class="preview-box"><h4>提取结果</h4><div class="stage" id="va-result"><div class="empty">结果会出现在这里</div></div></div>
+    </div>
+    <div class="progress" id="va-progress"><i></i></div>
+    <div class="actions">
+      <button class="btn ghost" id="va-demo">🎨 试用示例视频</button>
+      <button class="btn" id="va-run" disabled>🎵 提取音频</button>
+      <button class="btn green" id="va-download" disabled>⬇ 下载音频</button>
+      <span class="meta" id="va-meta"></span>
+    </div>
+    <p class="tip">💡 说明：提取速度取决于视频长度和设备性能，一般几秒到几十秒；超大视频（&gt;500MB）可能内存不足。个别编码（如 HEVC/H.265、MKV 内某些音轨）浏览器无法解码时，换 Chrome 或先转成 MP4 再试。</p>
+  </section>
+
   <section class="features">
     <div class="feature"><div class="ico">🔒</div><h3>隐私优先，本地处理</h3><p>所有图片都在你的浏览器里用 Canvas 处理，不上传任何服务器，关掉页面即无痕迹。证件照、私人照片放心用。</p></div>
     <div class="feature"><div class="ico">⚡</div><h3>批量 + 打包下载</h3><p>压缩、加水印、改尺寸都支持多张批量处理，一键打包 ZIP，不用一张张点下载。</p></div>
@@ -436,12 +517,14 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
     <details><summary>抠图效果不理想怎么办？</summary><p>真 AI 模式对发丝、复杂背景效果最好；想要更干净的边缘可以切换到「精细版」模型（约 80MB）。极速模式对纯色背景最快。残留小块可用结果图上的橡皮擦手动修边。</p></details>
     <details><summary>极速模式和真 AI 模式有什么区别？</summary><p>所有工具默认极速模式：本地算法、不用下载、秒出结果。抠图/证件照/超清/修复可切换真 AI 模式，选中时会弹窗提醒模型下载大小，确认后才下载到浏览器本地运行（免 token、图片不上传、缓存后离线可用）。压缩/改尺寸/水印是确定性算法，AI 没有收益，所以只有极速模式。</p></details>
     <details><summary>证件照尺寸准吗？能直接打印吗？</summary><p>尺寸按 300dpi 标准像素生成（一寸 295×413 等），并提供 6 寸排版打印版。不同机构对底色和头部比例要求略有差异，提交前请对照机构要求微调位置和大小。</p></details>
+    <details><summary>ICO 图标包含哪些尺寸？</summary><p>可勾选 16 / 24 / 32 / 48 / 64 / 128 / 256 像素任意组合，一个 .ico 文件内含全部所选尺寸，Windows 桌面、任务栏、浏览器 favicon 都能自动选最合适的。建议至少包含 16、32、48、256。</p></details>
+    <details><summary>视频提取音频支持哪些格式？</summary><p>支持浏览器能解码的常见视频（MP4、WebM、MOV 等，视浏览器而定，Chrome 兼容最好），导出 MP3 或 WAV，可裁剪起止时间。全部本地处理，视频不上传；超大视频受设备内存影响，建议 500MB 以内。</p></details>
     <details><summary>批量处理有数量限制吗？</summary><p>没有人为限制，但受设备内存影响，建议单批不超过 50 张、单张不超过 30MB，手机上处理大图会慢一些。</p></details>
   </section>
 </main>
 
 <footer><div class="wrap">
-  <p><b style="color:var(--text)">AI 图像工具箱</b> · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸</p>
+  <p><b style="color:var(--text)">AI 图像工具箱</b> · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO 图标 / 视频提音频</p>
   <p style="margin-top:6px">全部本地处理 · 图片不上传 · 免费不限次数</p>
 </div></footer>
 
@@ -468,6 +551,8 @@ const TOOLS=[
  {id:"restore",icon:"🕰️",name:"AI 修复",desc:"老照片褪色模糊焕新"},
  {id:"watermark",icon:"💧",name:"AI 水印",desc:"批量加水印 / 去水印"},
  {id:"resize",icon:"📐",name:"统一尺寸",desc:"批量改成同一规格"},
+ {id:"ico",icon:"🎯",name:"ICO 图标",desc:"多尺寸图标一键生成"},
+ {id:"videoaudio",icon:"🎬",name:"视频提音频",desc:"视频声音导出 MP3/WAV"},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -674,7 +759,7 @@ function bindSwatches(id,onChange){const box=$(id);box.addEventListener("click",
  box.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("on",b===btn));onChange(btn.dataset.bg)})}
 
 /* ===== 极速 / 真 AI 模式切换（所有工具默认极速） ===== */
-const toolMode={cutout:"fast",upscale:"fast",idphoto:"fast",compress:"fast",restore:"fast",watermark:"fast",resize:"fast"};
+const toolMode={cutout:"fast",upscale:"fast",idphoto:"fast",compress:"fast",restore:"fast",watermark:"fast",resize:"fast",ico:"fast",videoaudio:"fast"};
 const aiHooks={};
 function registerAiHook(tool,fn){aiHooks[tool]=fn}
 const AI_INFO={
@@ -714,6 +799,14 @@ const AI_INFO={
    "加水印是确定性绘制，AI 没有收益；去水印的真 AI 修复模型体积大（数百 MB）、手机容易卡死",
    "所以暂时只有极速模式：不用下载模型，涂抹后用周围纹理填补，小水印效果足够",
    "等有轻量本地模型了再升级这个工具"]},
+ ico:{title:"🎯 ICO 图标不需要真 AI",available:false,points:[
+   "ICO 生成是<b>确定性缩放 + 打包</b>，AI 模型不会让图标更标准",
+   "所以这个工具只有极速模式：不用下载模型，秒生成",
+   "想要图标主体更干净，可以先用「AI 抠图」去背景再来做图标"]},
+ videoaudio:{title:"🎬 视频提音频不需要真 AI",available:false,points:[
+   "提取音频是<b>确定性解码 + 编码</b>，AI 模型不会让音质更好",
+   "所以这个工具只有极速模式：不用下载模型，本地解码导出",
+   "想要更高音质：选 WAV 无损，或 MP3 320 kbps"]},
  resize:{title:"📐 改尺寸不需要真 AI",available:false,points:[
    "改尺寸是<b>确定性缩放算法</b>，AI 模型不会让结果更准",
    "所以这个工具只有极速模式：不用下载模型，批量改尺寸秒完成",
@@ -1380,6 +1473,259 @@ $("#rz-run").onclick=async()=>{
  $("#rz-meta").innerHTML=`改尺寸完成 ✅ 共 <b>${rz.items.length}</b> 张，全部 ${tw}×${th}`;
 };
 $("#rz-zip").onclick=()=>zipDownload(rz.items.filter(i=>i.outBlob).map(i=>({name:i.outName,blob:i.outBlob})),"统一尺寸图片.zip");
+
+
+/* ===== ICO 图标制作 ===== */
+const ico={item:null,blob:null};
+async function icoLoad(files){
+ try{
+   ico.item=await loadImageFile(files[0]);ico.blob=null;
+   showOriginal($("#ico-original"),ico.item);
+   $("#ico-run").disabled=false;$("#ico-download").disabled=true;
+   $("#ico-meta").textContent=`${ico.item.name} · ${ico.item.w}×${ico.item.h}，勾选尺寸后点「生成 ICO」`;
+   icoPreview();
+ }catch(e){toast("图片读取失败，换一张试试")}
+}
+registerDrop("ico",icoLoad,false);
+$("#ico-demo").onclick=async()=>icoLoad([await demoImageFile(false)]);
+function icoSizes(){
+ return $$("#ico-sizes input:checked").map(i=>+i.value).sort((a,b)=>a-b);
+}
+function icoRenderSize(size){
+ const canvas=makeCanvas(size,size),ctx=canvas.getContext("2d");
+ const bg=$("#ico-bg").value,fit=$("#ico-fit").value;
+ if(bg!=="transparent"){ctx.fillStyle=bg;ctx.fillRect(0,0,size,size)}
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ const img=ico.item.img,w=ico.item.w,h=ico.item.h;
+ if(fit==="stretch")ctx.drawImage(img,0,0,size,size);
+ else{
+   const sc=fit==="cover"?Math.max(size/w,size/h):Math.min(size/w,size/h);
+   const dw=w*sc,dh=h*sc;
+   ctx.drawImage(img,(size-dw)/2,(size-dh)/2,dw,dh);
+ }
+ return canvas;
+}
+function icoPreview(){
+ const stage=$("#ico-stage");
+ if(!ico.item){stage.innerHTML='<div class="empty">结果会出现在这里</div>';return}
+ const sizes=icoSizes();
+ if(!sizes.length){stage.innerHTML='<div class="empty">请至少勾选一个尺寸</div>';return}
+ stage.innerHTML='<div class="ico-previews">'+sizes.map(sz=>{
+   const url=icoRenderSize(Math.min(sz,128)).toDataURL("image/png");
+   const display=Math.min(sz,96);
+   return `<figure><img src="${url}" width="${display}" height="${display}" alt="${sz}"><figcaption>${sz}×${sz}</figcaption></figure>`;
+ }).join("")+"</div>";
+}
+["ico-sizes","ico-fit","ico-bg"].forEach(id=>$("#"+id).addEventListener("change",icoPreview));
+$("#ico-run").onclick=async()=>{
+ if(!ico.item)return;
+ const sizes=icoSizes();
+ if(!sizes.length){toast("请至少勾选一个尺寸");return}
+ $("#ico-run").disabled=true;setProgress("#ico-progress",20);await tick();
+ try{
+   const pngs=[];
+   for(const sz of sizes){
+     const blob=await canvasBlob(icoRenderSize(sz),"image/png");
+     pngs.push({size:sz,bytes:new Uint8Array(await blob.arrayBuffer())});
+   }
+   // ICO 文件头 + 目录项 + PNG 数据
+   const headerSize=6+16*pngs.length;
+   let offset=headerSize,total=headerSize;
+   pngs.forEach(pn=>{pn.offset=offset;offset+=pn.bytes.length;total+=pn.bytes.length});
+   const buf=new ArrayBuffer(total),view=new DataView(buf),out=new Uint8Array(buf);
+   view.setUint16(0,0,true);view.setUint16(2,1,true);view.setUint16(4,pngs.length,true);
+   pngs.forEach((pn,i)=>{
+     const o=6+i*16;
+     view.setUint8(o,pn.size>=256?0:pn.size);
+     view.setUint8(o+1,pn.size>=256?0:pn.size);
+     view.setUint8(o+2,0);view.setUint8(o+3,0);
+     view.setUint16(o+4,1,true);view.setUint16(o+6,32,true);
+     view.setUint32(o+8,pn.bytes.length,true);
+     view.setUint32(o+12,pn.offset,true);
+     out.set(pn.bytes,pn.offset);
+   });
+   ico.blob=new Blob([buf],{type:"image/x-icon"});
+   setProgress("#ico-progress",100);
+   setTimeout(()=>setProgress("#ico-progress",null),600);
+   $("#ico-download").disabled=false;
+   $("#ico-meta").innerHTML=`ICO 生成完成 ✅ 含 <b>${sizes.join(" / ")}</b> 共 ${sizes.length} 个尺寸 · ${fmtSize(ico.blob.size)}`;
+ }catch(e){console.warn(e);toast("ICO 生成失败，请重试");setProgress("#ico-progress",null)}
+ $("#ico-run").disabled=false;
+};
+$("#ico-download").onclick=()=>{
+ if(ico.blob)downloadBlob(ico.blob,baseName(ico.item.name)+".ico");
+};
+
+/* ===== 视频提取音频 ===== */
+const va={file:null,url:null,duration:0,blob:null,ext:"mp3"};
+function vaLoad(files){
+ const file=files&&files[0];if(!file)return;
+ if(va.url)URL.revokeObjectURL(va.url);
+ va.file=file;va.url=URL.createObjectURL(file);va.blob=null;va.duration=0;
+ const stage=$("#va-stage");stage.innerHTML="";
+ const video=document.createElement("video");
+ video.src=va.url;video.controls=true;video.playsInline=true;
+ video.style.maxWidth="100%";video.style.maxHeight="320px";video.style.borderRadius="12px";
+ video.onloadedmetadata=()=>{
+   va.duration=video.duration||0;
+   $("#va-meta").textContent=`${file.name} · ${fmtSize(file.size)} · 时长 ${va.duration?va.duration.toFixed(1)+" 秒":"未知"}，点「提取音频」`;
+ };
+ stage.appendChild(video);
+ $("#va-result").innerHTML='<div class="empty">结果会出现在这里</div>';
+ $("#va-run").disabled=false;$("#va-download").disabled=true;
+ $("#va-meta").textContent=`${file.name} · ${fmtSize(file.size)}，正在读取视频信息…`;
+}
+(function(){
+ const drop=$("#va-drop"),picker=$("#va-picker");
+ drop.addEventListener("click",()=>{picker.value="";picker.click()});
+ picker.addEventListener("change",()=>{if(picker.files.length)vaLoad([...picker.files])});
+ ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+ ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+ drop.addEventListener("drop",e=>{const f=[...e.dataTransfer.files];if(f.length)vaLoad(f)});
+})();
+$("#va-format").addEventListener("change",()=>{
+ $("#va-bitrate-field").style.display=$("#va-format").value==="mp3"?"":"none";
+});
+function vaSliceBuffer(ctx,buffer,start,end){
+ const sr=buffer.sampleRate;
+ const s=Math.max(0,Math.floor(start*sr));
+ const e=end>start?Math.min(buffer.length,Math.floor(end*sr)):buffer.length;
+ if(e<=s)throw new Error("裁剪范围无效");
+ const out=ctx.createBuffer(buffer.numberOfChannels,e-s,sr);
+ for(let ch=0;ch<buffer.numberOfChannels;ch++)
+   out.copyToChannel(buffer.getChannelData(ch).subarray(s,e),ch);
+ return out;
+}
+function vaEncodeWav(buffer){
+ const ch=Math.min(2,buffer.numberOfChannels),sr=buffer.sampleRate,len=buffer.length;
+ const bytes=44+len*ch*2,buf=new ArrayBuffer(bytes),view=new DataView(buf);
+ const writeStr=(o,str)=>{for(let i=0;i<str.length;i++)view.setUint8(o+i,str.charCodeAt(i))};
+ writeStr(0,"RIFF");view.setUint32(4,bytes-8,true);writeStr(8,"WAVE");
+ writeStr(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);
+ view.setUint16(22,ch,true);view.setUint32(24,sr,true);
+ view.setUint32(28,sr*ch*2,true);view.setUint16(32,ch*2,true);view.setUint16(34,16,true);
+ writeStr(36,"data");view.setUint32(40,len*ch*2,true);
+ const channels=[];for(let c=0;c<ch;c++)channels.push(buffer.getChannelData(c));
+ let o=44;
+ for(let i=0;i<len;i++)for(let c=0;c<ch;c++){
+   const v=Math.max(-1,Math.min(1,channels[c][i]));
+   view.setInt16(o,v<0?v*0x8000:v*0x7FFF,true);o+=2;
+ }
+ return new Blob([buf],{type:"audio/wav"});
+}
+let lameModule=null;
+async function vaEncodeMp3(buffer,bitrate,onProgress){
+ if(!lameModule){
+   onProgress("正在加载 MP3 编码器…",55);
+   lameModule=await importWithFallback("/npm/lamejs@1.2.1/+esm");
+ }
+ const Mp3Encoder=lameModule.Mp3Encoder||(lameModule.default&&lameModule.default.Mp3Encoder);
+ if(!Mp3Encoder)throw new Error("MP3 编码器加载失败");
+ const ch=Math.min(2,buffer.numberOfChannels),sr=buffer.sampleRate;
+ const encoder=new Mp3Encoder(ch,sr,bitrate);
+ const left=buffer.getChannelData(0);
+ const right=ch>1?buffer.getChannelData(1):null;
+ const toInt16=f32=>{
+   const out=new Int16Array(f32.length);
+   for(let i=0;i<f32.length;i++){const v=Math.max(-1,Math.min(1,f32[i]));out[i]=v<0?v*0x8000:v*0x7FFF}
+   return out;
+ };
+ const parts=[],BLOCK=1152*10;
+ for(let i=0;i<buffer.length;i+=BLOCK){
+   const l=toInt16(left.subarray(i,i+BLOCK));
+   const chunk=right?encoder.encodeBuffer(l,toInt16(right.subarray(i,i+BLOCK)))
+                    :encoder.encodeBuffer(l);
+   if(chunk.length)parts.push(new Uint8Array(chunk));
+   if(i%(BLOCK*20)===0){onProgress(`MP3 编码中 ${Math.round(i/buffer.length*100)}%`,60+i/buffer.length*35);await tick()}
+ }
+ const end=encoder.flush();
+ if(end.length)parts.push(new Uint8Array(end));
+ return new Blob(parts,{type:"audio/mpeg"});
+}
+$("#va-run").onclick=async()=>{
+ if(!va.file)return;
+ $("#va-run").disabled=true;$("#va-download").disabled=true;
+ const progress=(msg,pct)=>{$("#va-meta").textContent=msg;setProgress("#va-progress",pct)};
+ try{
+   progress("正在读取视频文件…",8);await tick();
+   const arrayBuffer=await va.file.arrayBuffer();
+   progress("正在解码音频轨（大视频需要一些时间）…",25);await tick();
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   const ctx=new AudioCtx();
+   let buffer;
+   try{buffer=await ctx.decodeAudioData(arrayBuffer)}
+   catch(e){throw new Error("decode-failed")}
+   const start=Math.max(0,+$("#va-start").value||0);
+   const end=Math.max(0,+$("#va-end").value||0);
+   if(start>0||end>0)buffer=vaSliceBuffer(ctx,buffer,start,end);
+   const format=$("#va-format").value;
+   va.ext=format;
+   if(format==="wav"){
+     progress("正在生成 WAV…",70);await tick();
+     va.blob=vaEncodeWav(buffer);
+   }else{
+     va.blob=await vaEncodeMp3(buffer,+$("#va-bitrate").value,progress);
+   }
+   await ctx.close().catch(()=>{});
+   setProgress("#va-progress",100);
+   setTimeout(()=>setProgress("#va-progress",null),600);
+   const result=$("#va-result");result.innerHTML="";
+   const audio=document.createElement("audio");
+   audio.src=URL.createObjectURL(va.blob);audio.controls=true;audio.style.width="100%";
+   result.appendChild(audio);
+   $("#va-download").disabled=false;
+   $("#va-meta").innerHTML=`提取完成 ✅ ${format.toUpperCase()} · 时长 <b>${buffer.duration.toFixed(1)} 秒</b> · ${fmtSize(va.blob.size)}，可先试听再下载`;
+ }catch(e){
+   console.warn(e);setProgress("#va-progress",null);
+   $("#va-meta").textContent=e.message==="decode-failed"
+     ?"⚠️ 浏览器无法解码这个视频的音频（编码不兼容），请换 Chrome 试试，或先把视频转成 MP4"
+     :"⚠️ 提取失败："+e.message;
+   toast("提取失败，看下方说明");
+ }
+ $("#va-run").disabled=false;
+};
+$("#va-download").onclick=()=>{
+ if(va.blob)downloadBlob(va.blob,baseName(va.file.name)+"."+va.ext);
+};
+$("#va-demo").onclick=async()=>{
+ // 本地生成一段 3 秒带提示音的示例视频，方便试用
+ $("#va-demo").disabled=true;$("#va-meta").textContent="正在生成示例视频（3 秒）…";
+ try{
+   const canvas=makeCanvas(640,360),ctx=canvas.getContext("2d");
+   const stream=canvas.captureStream(30);
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   const actx=new AudioCtx(),dest=actx.createMediaStreamDestination();
+   const osc=actx.createOscillator(),gain=actx.createGain();
+   osc.frequency.value=440;gain.gain.value=0.15;
+   osc.connect(gain);gain.connect(dest);
+   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+   const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
+   const recorder=new MediaRecorder(stream,{mimeType:mime});
+   const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   const stopped=new Promise(r=>recorder.onstop=r);
+   recorder.start();osc.start();
+   const t0=performance.now();
+   await new Promise(done=>{
+     const draw=()=>{
+       const t=(performance.now()-t0)/1000;
+       const g=ctx.createLinearGradient(0,0,640,360);
+       g.addColorStop(0,"#141638");g.addColorStop(1,"#3b1d5e");
+       ctx.fillStyle=g;ctx.fillRect(0,0,640,360);
+       ctx.fillStyle="#ff5ca8";ctx.beginPath();
+       ctx.arc(320+Math.sin(t*2)*140,180,52,0,7);ctx.fill();
+       ctx.fillStyle="#fff";ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+       ctx.fillText("示例视频 "+t.toFixed(1)+"s",320,320);
+       osc.frequency.value=440+Math.sin(t*2)*110;
+       if(t<3)requestAnimationFrame(draw);else done();
+     };draw();
+   });
+   osc.stop();recorder.stop();await stopped;await actx.close().catch(()=>{});
+   const blob=new Blob(chunks,{type:"video/webm"});
+   vaLoad([new File([blob],"示例视频.webm",{type:"video/webm"})]);
+ }catch(e){console.warn(e);toast("示例视频生成失败，请直接上传视频")}
+ $("#va-demo").disabled=false;
+};
+
 
 /* 初始化 */
 buildNav();
