@@ -110,6 +110,51 @@ export default { async fetch(request, env) {
     const audioBuf = await sp.arrayBuffer();
     return new Response(audioBuf, {headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store','X-Voice-Uri':voiceUri}});
   }
+  if (url.pathname === '/api/ip') {
+    const q = (url.searchParams.get('q')||'').trim();
+    const target = q || request.headers.get('CF-Connecting-IP') || '';
+    let geo = null;
+    try {
+      const r = await fetch('http://ip-api.com/json/' + encodeURIComponent(target) +
+        '?lang=zh-CN&fields=status,message,country,regionName,city,isp,org,as,asname,query,proxy,hosting,mobile,lat,lon,timezone');
+      geo = await r.json();
+    } catch(e) {}
+    return Response.json({
+      ip: target,
+      self: !q,
+      country: request.cf && request.cf.country,
+      city: request.cf && request.cf.city,
+      region: request.cf && request.cf.region,
+      timezone: request.cf && request.cf.timezone,
+      asn: request.cf && request.cf.asn,
+      asOrganization: request.cf && request.cf.asOrganization,
+      colo: request.cf && request.cf.colo,
+      geo
+    }, {headers:{'Cache-Control':'no-store'}});
+  }
+  if (url.pathname === '/api/copywriting' && request.method === 'POST') {
+    if (!env.CLONE_PASSCODE || request.headers.get('X-Clone-Passcode') !== env.CLONE_PASSCODE)
+      return Response.json({error:'unauthorized', message:'文案生成需要访问口令'}, {status:401});
+    if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'尚未配置密钥'}, {status:501});
+    let body; try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
+    const topic = (body.topic||'').trim().slice(0,500);
+    if (!topic) return Response.json({error:'bad_topic', message:'请填写主题'}, {status:400});
+    const kind = body.kind || 'titles';
+    const prompts = {
+      titles: '你是自媒体爆款标题专家。针对主题生成 10 个吸引点击但不标题党的中文标题，风格多样（数字型、悬念型、痛点型、反差型、教程型各至少1个），每个一行，不要编号外的解释。',
+      script: '你是短视频口播稿作者。针对主题写一篇 60-90 秒口播稿：开头3秒钩子、中间干货分点、结尾互动引导，口语化，适合直接念。',
+      tags: '你是自媒体运营。针对主题生成：1) 15个话题标签（#开头）2) 一段100字内的发布文案 3) 最佳发布时间建议。分三部分输出。',
+      rewrite: '你是文案润色专家。把用户给的文案改写得更吸引人、更口语化，保留原意，给出3个版本，每个版本前标注风格。'
+    };
+    const r = await fetch('https://api.siliconflow.cn/v1/chat/completions', {method:'POST',
+      headers:{Authorization:'Bearer '+env.SILICONFLOW_API_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({model:'Qwen/Qwen2.5-7B-Instruct', temperature:0.85, max_tokens:1200,
+        messages:[{role:'system',content:prompts[kind]||prompts.titles},{role:'user',content:'主题：'+topic}]})});
+    const data = await r.json().catch(()=>({}));
+    if (!r.ok) return Response.json({error:'llm_failed', message:(data.message||'生成失败')+''}, {status:502});
+    const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '';
+    return Response.json({text});
+  }
   if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not Found', {status:404});
   return new Response(await getHtml(), {headers: {'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless'}});
 } };

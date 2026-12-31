@@ -206,9 +206,9 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
   <section class="hero">
     <span class="badge"><span class="dot"></span>永久免费 · 免登录 · 无广告 · 大多本地处理</span>
     <h1>一个网页，搞定<br><span class="grad">自媒体创作</span></h1>
-    <p>抠图、超清放大、证件照、批量压缩、老照片修复、加 / 去水印、批量改尺寸、ICO 图标制作、视频提取音频、文字转语音 —— 十大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
+    <p>抠图、封面、字幕、配音克隆、标题文案、九宫格、二维码、提词器、敏感词、IP 检测 —— 十九大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
     <div class="hero-stats">
-      <div class="stat"><b>10 大工具</b><span>一个链接全搞定</span></div>
+      <div class="stat"><b>19 大工具</b><span>一个链接全搞定</span></div>
       <div class="stat"><b>本地优先</b><span>图片音频不上传</span></div>
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
@@ -607,6 +607,183 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
     <p class="tip">💡 小技巧：语音列表来自你的设备系统；如果当前浏览器没有系统语音（如某些内置浏览器），点「🤖 AI 神经语音生成」用 Piper 中文模型本地合成，还能下载 WAV（首次下载约 90MB，走国内镜像，之后缓存）。克隆参考语音越安静清晰、越接近日常说话，效果越好。只克隆你自己的声音，或已获得授权的声音。</p>
   </section>
 
+  <!-- 11 封面图 -->
+  <section class="panel" id="panel-cover">
+    <div class="panel-head"><h2>封面图<span class="grad">制作</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>选平台尺寸、传背景图、加大标题，导出高点击封面。可先用「AI 抠图」抠好人物再贴进来。</p></div>
+    <div class="controls">
+      <label class="field">平台尺寸<select id="cover-size">
+        <option value="1080x1440">小红书竖版 1080×1440</option>
+        <option value="1080x1920">抖音竖版 1080×1920</option>
+        <option value="1280x720">B站/横版 1280×720</option>
+        <option value="1080x1080">方形 1080×1080</option>
+        <option value="900x500">公众号头图 900×500</option>
+      </select></label>
+      <label class="field">背景色<input type="color" id="cover-bg" value="#1a1b4b"></label>
+      <label class="field">标题颜色<input type="color" id="cover-color" value="#ffffff"></label>
+      <label class="field">描边颜色<input type="color" id="cover-stroke" value="#000000"></label>
+      <label class="field">字号 <span class="val" id="cover-font-val">90</span><input type="range" id="cover-font" min="40" max="200" step="2" value="90"></label>
+      <label class="field">标题上下位置 <span class="val" id="cover-y-val">30%</span><input type="range" id="cover-y" min="5" max="90" step="1" value="30"></label>
+    </div>
+    <div class="controls" style="margin-top:12px">
+      <label class="field" style="flex:1;min-width:240px">大标题<input type="text" id="cover-title" value="3天涨粉1万的秘密"></label>
+      <label class="field" style="flex:1;min-width:200px">副标题<input type="text" id="cover-sub" value="新手必看 · 亲测有效"></label>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="cover-bg-btn">🖼️ 上传背景图</button>
+      <input type="file" id="cover-bg-picker" accept="image/*" hidden>
+      <button class="btn ghost" id="cover-fg-btn">🧍 上传人物图（透明PNG）</button>
+      <input type="file" id="cover-fg-picker" accept="image/*" hidden>
+      <button class="btn green" id="cover-download">⬇ 下载封面 PNG</button>
+      <span class="meta" id="cover-meta"></span>
+    </div>
+    <div id="cover-preview" style="margin-top:14px;text-align:center"></div>
+  </section>
+
+  <!-- 12 视频字幕 -->
+  <section class="panel" id="panel-subtitle">
+    <div class="panel-head"><h2>视频字幕<span class="grad">生成</span></h2><span class="chip">本地识别 · 不上传</span>
+      <p>上传视频或音频，Whisper 模型在浏览器本地识别语音生成字幕，可导出 SRT。极速模式用小模型，真 AI 模式用大模型更准。</p></div>
+    <div class="drop" data-drop="subtitle"><div class="big-ico">💬</div><h3>拖放视频/音频到此处，或点击选择</h3><p>MP4 / WebM / MP3 / WAV，5 分钟以内效果最好</p>
+      <div class="formats"><span>MP4</span><span>WebM</span><span>MP3</span><span>WAV</span></div></div>
+    <div class="actions">
+      <button class="btn" id="sub-run" disabled>💬 开始识别字幕</button>
+      <button class="btn green" id="sub-download" disabled>⬇ 下载 SRT 字幕</button>
+      <button class="btn ghost" id="sub-copy" disabled>📋 复制纯文本</button>
+      <span class="meta" id="sub-meta">还没有文件</span>
+    </div>
+    <div class="progress" id="sub-progress"><i></i></div>
+    <textarea class="tts-text" id="sub-text" placeholder="识别结果会显示在这里，可直接编辑…" style="margin-top:12px"></textarea>
+  </section>
+
+  <!-- 13 九宫格+表情包 -->
+  <section class="panel" id="panel-grid">
+    <div class="panel-head"><h2>九宫格拼图<span class="grad"> + 表情包</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>一张图切成九宫格发朋友圈，或给图片加字做表情包。</p></div>
+    <div class="drop" data-drop="grid"><div class="big-ico">🧩</div><h3>拖放图片到此处，或点击选择</h3><p>九宫格切图 / 表情包加字</p>
+      <div class="formats"><span>JPG</span><span>PNG</span><span>WebP</span></div></div>
+    <div class="controls" style="margin-top:14px">
+      <label class="field" style="flex:1;min-width:220px">表情包文字<input type="text" id="meme-text" value="就这？"></label>
+      <label class="field">文字位置<select id="meme-pos"><option value="bottom">底部</option><option value="top">顶部</option></select></label>
+      <label class="field">字号 <span class="val" id="meme-font-val">64</span><input type="range" id="meme-font" min="24" max="140" step="2" value="64"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="grid-nine" disabled>🧩 切九宫格并打包 ZIP</button>
+      <button class="btn green" id="meme-download" disabled>⬇ 下载表情包</button>
+      <span class="meta" id="grid-meta">还没有图片</span>
+    </div>
+    <div id="grid-preview" style="margin-top:14px;text-align:center"></div>
+  </section>
+
+  <!-- 14 二维码 -->
+  <section class="panel" id="panel-qrcode">
+    <div class="panel-head"><h2>二维码<span class="grad">生成</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>网址、文字、Wi-Fi 一键生成二维码，可改颜色、加 Logo 占位文字，导出 PNG。</p></div>
+    <div class="controls">
+      <label class="field" style="flex:1;min-width:260px">内容<input type="text" id="qr-text" value="https://tool.19860213.xyz"></label>
+      <label class="field">尺寸<select id="qr-size"><option value="512">512px</option><option value="1024" selected>1024px</option><option value="2048">2048px</option></select></label>
+      <label class="field">前景色<input type="color" id="qr-dark" value="#000000"></label>
+      <label class="field">背景色<input type="color" id="qr-light" value="#ffffff"></label>
+      <label class="field">中心文字<input type="text" id="qr-logo" placeholder="如：关注我" style="max-width:120px"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="qr-make">🔳 生成二维码</button>
+      <button class="btn green" id="qr-download" disabled>⬇ 下载 PNG</button>
+      <span class="meta" id="qr-meta"></span>
+    </div>
+    <div id="qr-preview" style="margin-top:14px;text-align:center"></div>
+  </section>
+
+  <!-- 15 标题文案 -->
+  <section class="panel" id="panel-copywriting">
+    <div class="panel-head"><h2>标题文案<span class="grad">生成</span></h2><span class="chip">AI 大模型 · 需口令</span>
+      <p>输入主题，AI 生成爆款标题、口播稿、话题标签，或润色你的文案。需要克隆同款访问口令。</p></div>
+    <div class="controls">
+      <label class="field">类型<select id="copy-kind">
+        <option value="titles">🔥 爆款标题 ×10</option>
+        <option value="script">🎙️ 口播稿（60-90秒）</option>
+        <option value="tags">🏷️ 话题标签+发布文案</option>
+        <option value="rewrite">✍️ 文案润色改写</option>
+      </select></label>
+      <label class="field" style="flex:1;min-width:260px">主题 / 原文<input type="text" id="copy-topic" placeholder="如：新手做小红书涨粉"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copy-run">✨ 生成文案</button>
+      <button class="btn ghost" id="copy-copy" disabled>📋 复制结果</button>
+      <span class="meta" id="copy-meta"></span>
+    </div>
+    <textarea class="tts-text" id="copy-text" placeholder="生成结果会显示在这里…" style="margin-top:12px;min-height:220px"></textarea>
+  </section>
+
+  <!-- 16 视频转GIF/图片转视频 -->
+  <section class="panel" id="panel-gif">
+    <div class="panel-head"><h2>视频转 GIF<span class="grad"> / 图片转视频</span></h2><span class="chip">本地处理 · 不上传</span>
+      <p>视频片段转 GIF 动图，或多张图片合成幻灯片视频（WebM）。</p></div>
+    <div class="drop" data-drop="gif"><div class="big-ico">🎞️</div><h3>拖放视频到此处，或点击选择</h3><p>转 GIF 建议 10 秒以内片段</p>
+      <div class="formats"><span>MP4</span><span>WebM</span><span>MOV</span></div></div>
+    <div class="controls" style="margin-top:14px">
+      <label class="field">GIF 宽度<select id="gif-width"><option value="320">320px</option><option value="480" selected>480px</option><option value="640">640px</option></select></label>
+      <label class="field">帧率<select id="gif-fps"><option value="8">8 fps</option><option value="12" selected>12 fps</option><option value="15">15 fps</option></select></label>
+      <label class="field">开始秒<input type="number" id="gif-start" value="0" min="0" step="0.5" style="max-width:90px"></label>
+      <label class="field">时长秒<input type="number" id="gif-dur" value="5" min="1" max="15" step="0.5" style="max-width:90px"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="gif-run" disabled>🎞️ 生成 GIF</button>
+      <button class="btn ghost" id="slides-btn">🖼️ 选多张图片做幻灯片视频</button>
+      <input type="file" id="slides-picker" accept="image/*" multiple hidden>
+      <button class="btn green" id="gif-download" disabled>⬇ 下载</button>
+      <span class="meta" id="gif-meta">还没有视频</span>
+    </div>
+    <div class="progress" id="gif-progress"><i></i></div>
+    <div id="gif-preview" style="margin-top:14px;text-align:center"></div>
+  </section>
+
+  <!-- 17 提词器 -->
+  <section class="panel" id="panel-prompter">
+    <div class="panel-head"><h2>口播<span class="grad">提词器</span></h2><span class="chip">本地运行</span>
+      <p>粘贴台词，全屏大字自动滚动，录口播不忘词。可调字号和速度，空格暂停。</p></div>
+    <textarea class="tts-text" id="prompt-text" placeholder="在这里粘贴口播台词…">大家好，欢迎来到我的频道。今天给大家分享一个特别实用的小技巧，记得点赞关注哦。</textarea>
+    <div class="controls" style="margin-top:14px">
+      <label class="field">字号 <span class="val" id="prompt-font-val">48</span><input type="range" id="prompt-font" min="28" max="96" step="2" value="48"></label>
+      <label class="field">滚动速度 <span class="val" id="prompt-speed-val">3</span><input type="range" id="prompt-speed" min="1" max="10" step="0.5" value="3"></label>
+      <label class="field">镜像（提词器玻璃）<input type="checkbox" id="prompt-mirror"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="prompt-start">▶ 开始提词（全屏）</button>
+      <span class="meta">全屏后点屏幕暂停/继续，Esc 退出</span>
+    </div>
+    <div id="prompt-stage" hidden style="position:fixed;inset:0;background:#000;color:#fff;z-index:999;overflow:hidden;cursor:pointer">
+      <div id="prompt-scroll" style="padding:45vh 8vw;font-weight:700;line-height:1.7;white-space:pre-wrap"></div>
+    </div>
+  </section>
+
+  <!-- 18 敏感词检测 -->
+  <section class="panel" id="panel-sensitive">
+    <div class="panel-head"><h2>敏感词<span class="grad">检测</span></h2><span class="chip">本地检测 · 不上传</span>
+      <p>发布前查一遍违禁词、极限词、引流词，降低限流和违规风险。词库为常用规则整理，仅供参考。</p></div>
+    <textarea class="tts-text" id="sens-text" placeholder="粘贴要发布的标题/文案…">全网最低价！加微信私聊购买，百分百有效，无效退款！</textarea>
+    <div class="actions">
+      <button class="btn" id="sens-run">🛡️ 开始检测</button>
+      <button class="btn ghost" id="sens-clean" disabled>🧹 一键替换为安全说法</button>
+      <span class="meta" id="sens-meta"></span>
+    </div>
+    <div id="sens-result" style="margin-top:14px"></div>
+  </section>
+
+  <!-- 19 IP 检测 -->
+  <section class="panel" id="panel-ipcheck">
+    <div class="panel-head"><h2>IP 地址<span class="grad">检测</span></h2><span class="chip">纯净度参考</span>
+      <p>查看你当前出口 IP 的位置、运营商、ASN，并判断是否为机房/代理 IP（纯净度参考，类似 ping0）。也可查询任意 IP。</p></div>
+    <div class="controls">
+      <label class="field" style="flex:1;min-width:240px">查询 IP（留空查自己）<input type="text" id="ip-query" placeholder="如：8.8.8.8"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="ip-run">🌐 开始检测</button>
+      <span class="meta" id="ip-meta"></span>
+    </div>
+    <div id="ip-result" style="margin-top:14px"></div>
+  </section>
+
   <section class="features">
     <div class="feature"><div class="ico">🔒</div><h3>隐私优先，本地处理</h3><p>所有图片都在你的浏览器里用 Canvas 处理，不上传任何服务器，关掉页面即无痕迹。证件照、私人照片放心用。</p></div>
     <div class="feature"><div class="ico">⚡</div><h3>批量 + 打包下载</h3><p>压缩、加水印、改尺寸都支持多张批量处理，一键打包 ZIP，不用一张张点下载。</p></div>
@@ -658,6 +835,15 @@ const TOOLS=[
  {id:"ico",icon:"🎯",name:"ICO 图标",desc:"图片转 ICO 图标，16–256 七种尺寸勾选打包成一个文件。",color:"linear-gradient(135deg,#ff5c5c,#ff5ca8)",tags:["⚡ 极速","🎯 多尺寸"]},
  {id:"videoaudio",icon:"🎬",name:"视频提音频",desc:"把视频里的声音提取成 MP3 / WAV，可裁剪片段。",color:"linear-gradient(135deg,#7c5cff,#ff5ca8)",tags:["⚡ 极速","🎵 MP3/WAV"]},
  {id:"tts",icon:"🗣️",name:"文字转语音",desc:"文字朗读成声音，还能上传语音克隆你的音色。",color:"linear-gradient(135deg,#ff5ca8,#7c5cff)",tags:["⚡ 极速","🎙️ 语音克隆"]},
+ {id:"cover",icon:"🖼️",name:"封面图制作",desc:"小红书/抖音/B站封面：选尺寸、加大标题、贴人物图。",color:"linear-gradient(135deg,#ff5c5c,#ffb35c)",tags:["⚡ 极速","🔥 高点击"]},
+ {id:"subtitle",icon:"💬",name:"视频字幕",desc:"视频语音自动识别成字幕，导出 SRT。",color:"linear-gradient(135deg,#4facfe,#22e58a)",tags:["⚡ 极速","🤖 Whisper"]},
+ {id:"grid",icon:"🧩",name:"九宫格+表情包",desc:"一张图切九宫格发朋友圈，或加字做表情包。",color:"linear-gradient(135deg,#a8e063,#ffb35c)",tags:["⚡ 极速","📦 ZIP"]},
+ {id:"qrcode",icon:"🔳",name:"二维码生成",desc:"网址/文字生成二维码，可改颜色加中心文字。",color:"linear-gradient(135deg,#232526,#414345)",tags:["⚡ 极速"]},
+ {id:"copywriting",icon:"✍️",name:"标题文案",desc:"AI 生成爆款标题、口播稿、话题标签。",color:"linear-gradient(135deg,#ff5ca8,#ffb35c)",tags:["🤖 大模型","🔐 需口令"]},
+ {id:"gif",icon:"🎞️",name:"视频转GIF",desc:"视频片段转 GIF，多图合成幻灯片视频。",color:"linear-gradient(135deg,#7c5cff,#00d4ff)",tags:["⚡ 极速"]},
+ {id:"prompter",icon:"📜",name:"口播提词器",desc:"全屏大字滚动台词，录口播不忘词。",color:"linear-gradient(135deg,#00d4ff,#4facfe)",tags:["⚡ 极速"]},
+ {id:"sensitive",icon:"🛡️",name:"敏感词检测",desc:"发布前查违禁词/极限词，降低限流风险。",color:"linear-gradient(135deg,#22e58a,#00a8cc)",tags:["⚡ 极速"]},
+ {id:"ipcheck",icon:"🌐",name:"IP 检测",desc:"查出口 IP 位置、运营商与纯净度。",color:"linear-gradient(135deg,#414345,#7c5cff)",tags:["⚡ 极速","🔍 纯净度"]},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -944,6 +1130,18 @@ const AI_INFO={
    "改尺寸是<b>确定性缩放算法</b>，AI 模型不会让结果更准",
    "所以这个工具只有极速模式：不用下载模型，批量改尺寸秒完成",
    "如果想放大变清晰，请用「AI 超清」工具的真 AI 模式"]},
+ cover:{title:"🖼️ 封面图不需要真 AI",available:false,points:["封面排版是确定性绘制，AI 没有收益","想要人物更干净，先用「AI 抠图」抠好再贴进来"]},
+ subtitle:{title:"💬 字幕切换到真 AI 大模型？",available:true,points:[
+   "🧠 极速模式用 Whisper 小模型（约40MB），真 AI 用大模型（约150MB）识别更准",
+   "⬇️ 首次下载模型到浏览器本地，之后缓存；走 hf-mirror 国内镜像",
+   "🔒 视频/音频不上传，全程本地识别"]},
+ grid:{title:"🧩 九宫格不需要真 AI",available:false,points:["切图和加字是确定性处理，极速模式秒完成"]},
+ qrcode:{title:"🔳 二维码不需要真 AI",available:false,points:["二维码生成是确定性编码，极速模式秒完成"]},
+ copywriting:{title:"✍️ 文案生成说明",available:false,points:["文案由云端大模型生成，需要访问口令（与克隆共用）","极速/真 AI 开关对这个工具无区别"]},
+ gif:{title:"🎞️ 转 GIF 不需要真 AI",available:false,points:["抽帧编码是确定性处理，极速模式本地完成"]},
+ prompter:{title:"📜 提词器不需要真 AI",available:false,points:["纯前端滚动显示，极速模式即可"]},
+ sensitive:{title:"🛡️ 敏感词不需要真 AI",available:false,points:["本地词库匹配，极速模式秒完成"]},
+ ipcheck:{title:"🌐 IP 检测不需要真 AI",available:false,points:["查询 IP 归属与运营商信息，纯净度为启发式判断"]},
 };
 let pendingAiTool=null;
 function buildModeBars(){
@@ -2303,6 +2501,410 @@ $("#tts-ai-download").onclick=()=>{
 /* 初始化 */
 buildNav();
 route();
+
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+let tfModule=null;
+async function loadTransformers(){
+ if(!tfModule){
+   tfModule=await importWithFallback("/npm/@huggingface/transformers@3.7.2/+esm");
+   if(tfModule.env)tfModule.env.remoteHost=location.origin+"/proxy/hf/";
+ }
+ return tfModule;
+}
+
+/* ===== 封面图制作 ===== */
+const cover={bg:null,fg:null};
+function coverRender(){
+ const [W,H]=$("#cover-size").value.split("x").map(Number);
+ const c=makeCanvas(W,H),ctx=c.getContext("2d");
+ ctx.fillStyle=$("#cover-bg").value;ctx.fillRect(0,0,W,H);
+ if(cover.bg){const s=Math.max(W/cover.bg.width,H/cover.bg.height);
+   ctx.drawImage(cover.bg,(W-cover.bg.width*s)/2,(H-cover.bg.height*s)/2,cover.bg.width*s,cover.bg.height*s)}
+ if(cover.fg){const fh=H*0.62,s=fh/cover.fg.height;
+   ctx.drawImage(cover.fg,W-cover.fg.width*s-W*0.04,H-fh,cover.fg.width*s,fh)}
+ const title=$("#cover-title").value.trim(),sub=$("#cover-sub").value.trim();
+ const fs=+$("#cover-font").value;
+ ctx.textAlign="left";ctx.textBaseline="top";
+ const x=W*0.07;let y=H*(+$("#cover-y").value/100);
+ ctx.font=`900 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+ const maxW=W*0.86,lines=[];let line="";
+ for(const ch of title){if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch}else line+=ch}
+ if(line)lines.push(line);
+ for(const ln of lines){
+   ctx.lineWidth=fs/7;ctx.strokeStyle=$("#cover-stroke").value;ctx.lineJoin="round";
+   ctx.strokeText(ln,x,y);ctx.fillStyle=$("#cover-color").value;ctx.fillText(ln,x,y);
+   y+=fs*1.22;
+ }
+ if(sub){
+   ctx.font=`700 ${Math.round(fs*0.42)}px "PingFang SC","Microsoft YaHei",sans-serif`;
+   const w=ctx.measureText(sub).width+fs*0.5;
+   ctx.fillStyle="#ff5ca8";ctx.beginPath();ctx.roundRect(x,y+8,w,fs*0.72,fs*0.36);ctx.fill();
+   ctx.fillStyle="#fff";ctx.fillText(sub,x+fs*0.25,y+8+fs*0.13);
+ }
+ cover.canvas=c;
+ const box=$("#cover-preview");box.innerHTML="";
+ const img=document.createElement("img");img.src=c.toDataURL("image/png");
+ img.style.maxWidth="min(420px,100%)";img.style.borderRadius="14px";box.appendChild(img);
+ $("#cover-meta").textContent=`${W}×${H}`;
+}
+async function coverLoadImg(file,key){
+ const img=(await loadImageFile(file)).img;cover[key]=img;coverRender();
+}
+$("#cover-bg-btn").onclick=()=>$("#cover-bg-picker").click();
+$("#cover-fg-btn").onclick=()=>$("#cover-fg-picker").click();
+$("#cover-bg-picker").onchange=e=>{if(e.target.files.length)coverLoadImg(e.target.files[0],"bg")};
+$("#cover-fg-picker").onchange=e=>{if(e.target.files.length)coverLoadImg(e.target.files[0],"fg")};
+["cover-size","cover-bg","cover-color","cover-stroke","cover-title","cover-sub"].forEach(id=>{
+ $("#"+id).addEventListener("input",coverRender);$("#"+id).addEventListener("change",coverRender);
+});
+bindRange("#cover-font","#cover-font-val",v=>v);
+bindRange("#cover-y","#cover-y-val",v=>v+"%");
+$("#cover-font").addEventListener("input",coverRender);
+$("#cover-y").addEventListener("input",coverRender);
+$("#cover-download").onclick=()=>{
+ if(!cover.canvas)coverRender();
+ cover.canvas.toBlob(b=>downloadBlob(b,"封面图.png"),"image/png");
+};
+coverRender();
+
+/* ===== 视频字幕（Whisper 本地识别） ===== */
+const sub={file:null,chunks:[]};
+registerDrop("subtitle",files=>{
+ sub.file=files[0];$("#sub-run").disabled=false;
+ $("#sub-meta").textContent=`已选择 ${sub.file.name}（${fmtSize(sub.file.size)}）`;
+});
+async function decodeTo16k(file){
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+ await ctx.close().catch(()=>{});
+ const ch=buf.getChannelData(0),sr=buf.sampleRate;
+ if(sr===16000)return ch;
+ const ratio=sr/16000,out=new Float32Array(Math.floor(ch.length/ratio));
+ for(let i=0;i<out.length;i++)out[i]=ch[Math.floor(i*ratio)];
+ return out;
+}
+function srtTime(sec){
+ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60),ms=Math.round((sec%1)*1000);
+ return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")},${String(ms).padStart(3,"0")}`;
+}
+$("#sub-run").onclick=async()=>{
+ if(!sub.file)return;
+ $("#sub-run").disabled=true;
+ const progress=(msg,pct)=>{$("#sub-meta").textContent=msg;setProgress("#sub-progress",pct)};
+ try{
+   progress("正在解码音频…",10);
+   const audio=await decodeTo16k(sub.file);
+   const ai=toolMode.subtitle==="ai";
+   progress(ai?"正在加载 Whisper 大模型（首次约150MB）…":"正在加载 Whisper 小模型（首次约40MB）…",25);
+   const tf=await loadTransformers();
+   const asr=await tf.pipeline("automatic-speech-recognition",
+     ai?"Xenova/whisper-base":"Xenova/whisper-tiny",
+     {progress_callback:p=>{if(p.status==="progress"&&p.total)progress(`下载模型 ${Math.round(p.loaded/p.total*100)}%`,25+p.loaded/p.total*40)}});
+   progress("正在识别语音…（看时长，约几十秒）",70);
+   const out=await asr(audio,{language:"chinese",task:"transcribe",return_timestamps:true,chunk_length_s:30,stride_length_s:5});
+   sub.chunks=out.chunks||[{timestamp:[0,audio.length/16000],text:out.text}];
+   $("#sub-text").value=sub.chunks.map(c=>c.text.trim()).join("\n");
+   $("#sub-download").disabled=false;$("#sub-copy").disabled=false;
+   progress(`识别完成 ✅ 共 ${sub.chunks.length} 句，可编辑后导出 SRT`,100);
+ }catch(e){
+   console.warn(e);
+   progress("⚠️ 识别失败："+(e.message||e)+"。可重试，或换短一点的视频",0);
+   toast("字幕识别失败");
+ }
+ $("#sub-run").disabled=false;
+};
+$("#sub-download").onclick=()=>{
+ const srt=sub.chunks.map((c,i)=>
+   `${i+1}\n${srtTime(c.timestamp[0]||0)} --> ${srtTime(c.timestamp[1]||(c.timestamp[0]||0)+2)}\n${c.text.trim()}\n`).join("\n");
+ downloadBlob(new Blob([srt],{type:"text/plain;charset=utf-8"}),"字幕.srt");
+};
+$("#sub-copy").onclick=()=>{navigator.clipboard.writeText($("#sub-text").value);toast("📋 已复制")};
+
+/* ===== 九宫格 + 表情包 ===== */
+const grid={img:null};
+registerDrop("grid",async files=>{
+ grid.img=(await loadImageFile(files[0])).img;
+ $("#grid-nine").disabled=false;$("#meme-download").disabled=false;
+ $("#grid-meta").textContent=`已载入 ${grid.img.width}×${grid.img.height}`;
+ memeRender();
+});
+function memeRender(){
+ if(!grid.img)return;
+ const img=grid.img,c=makeCanvas(img.width,img.height),ctx=c.getContext("2d");
+ ctx.drawImage(img,0,0);
+ const text=$("#meme-text").value.trim(),fs=+$("#meme-font").value;
+ if(text){
+   ctx.font=`900 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+   ctx.textAlign="center";ctx.textBaseline="middle";
+   const y=$("#meme-pos").value==="top"?fs*0.8:img.height-fs*0.8;
+   ctx.lineWidth=fs/6;ctx.strokeStyle="#000";ctx.lineJoin="round";
+   ctx.strokeText(text,img.width/2,y);ctx.fillStyle="#fff";ctx.fillText(text,img.width/2,y);
+ }
+ grid.memeCanvas=c;
+ const box=$("#grid-preview");box.innerHTML="";
+ const el=document.createElement("img");el.src=c.toDataURL("image/png");
+ el.style.maxWidth="min(420px,100%)";el.style.borderRadius="14px";box.appendChild(el);
+}
+["meme-text","meme-pos"].forEach(id=>$("#"+id).addEventListener("input",memeRender));
+bindRange("#meme-font","#meme-font-val",v=>v);
+$("#meme-font").addEventListener("input",memeRender);
+$("#meme-download").onclick=()=>{if(grid.memeCanvas)grid.memeCanvas.toBlob(b=>downloadBlob(b,"表情包.png"),"image/png")};
+$("#grid-nine").onclick=async()=>{
+ if(!grid.img)return;
+ const img=grid.img,size=Math.min(img.width,img.height);
+ const sx=(img.width-size)/2,sy=(img.height-size)/2,cell=size/3;
+ const files=[];
+ for(let r=0;r<3;r++)for(let col=0;col<3;col++){
+   const c=makeCanvas(720,720),ctx=c.getContext("2d");
+   ctx.drawImage(img,sx+col*cell,sy+r*cell,cell,cell,0,0,720,720);
+   const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.92));
+   files.push({name:`九宫格-${r*3+col+1}.jpg`,blob});
+ }
+ await zipDownload(files,"九宫格.zip");
+ $("#grid-meta").textContent="九宫格已打包 ✅ 按 1-9 顺序发朋友圈";
+};
+
+/* ===== 二维码 ===== */
+let qrCanvas=null;
+async function loadQrLib(){
+ if(window.qrcode)return window.qrcode;
+ const urls=["https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js",
+   "https://gcore.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js",
+   "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js",
+   "https://unpkg.com/qrcode-generator@1.4.4/qrcode.min.js"];
+ for(const u of urls){
+   try{await loadScript(u);if(window.qrcode)return window.qrcode}catch(e){}
+ }
+ throw new Error("二维码库加载失败，请检查网络后重试");
+}
+$("#qr-make").onclick=async()=>{
+ const text=$("#qr-text").value.trim();
+ if(!text){toast("先输入二维码内容");return}
+ try{
+   const qrcode=await loadQrLib();
+   qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+   const qr=qrcode(0,"M");qr.addData(text,"Byte");qr.make();
+   const size=+$("#qr-size").value,count=qr.getModuleCount();
+   const cell=Math.floor(size/(count+8)),off=Math.floor((size-cell*count)/2);
+   const c=makeCanvas(size,size),ctx=c.getContext("2d");
+   ctx.fillStyle=$("#qr-light").value;ctx.fillRect(0,0,size,size);
+   ctx.fillStyle=$("#qr-dark").value;
+   for(let r=0;r<count;r++)for(let col=0;col<count;col++)
+     if(qr.isDark(r,col))ctx.fillRect(off+col*cell,off+r*cell,cell,cell);
+   const logo=$("#qr-logo").value.trim();
+   if(logo){
+     const fs=Math.round(size*0.07);
+     ctx.font=`900 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+     const w=ctx.measureText(logo).width+fs;
+     ctx.fillStyle=$("#qr-light").value;
+     ctx.beginPath();ctx.roundRect((size-w)/2,(size-fs*1.5)/2,w,fs*1.5,fs*0.4);ctx.fill();
+     ctx.fillStyle=$("#qr-dark").value;ctx.textAlign="center";ctx.textBaseline="middle";
+     ctx.fillText(logo,size/2,size/2+2);
+   }
+   qrCanvas=c;
+   const box=$("#qr-preview");box.innerHTML="";
+   const img=document.createElement("img");img.src=c.toDataURL("image/png");
+   img.style.maxWidth="min(320px,100%)";img.style.borderRadius="14px";box.appendChild(img);
+   $("#qr-download").disabled=false;
+   $("#qr-meta").textContent=`二维码已生成 ✅ ${size}×${size}`;
+ }catch(e){console.warn(e);$("#qr-meta").textContent="⚠️ "+(e.message||e)}
+};
+$("#qr-download").onclick=()=>{if(qrCanvas)qrCanvas.toBlob(b=>downloadBlob(b,"二维码.png"),"image/png")};
+
+/* ===== 标题文案生成 ===== */
+$("#copy-run").onclick=async()=>{
+ const topic=$("#copy-topic").value.trim();
+ if(!topic){toast("先填写主题");return}
+ $("#copy-run").disabled=true;$("#copy-meta").textContent="✨ AI 正在生成…";
+ try{
+   const resp=await fetch("/api/copywriting",{method:"POST",
+     headers:cloneHeaders({"Content-Type":"application/json"}),
+     body:JSON.stringify({topic,kind:$("#copy-kind").value})});
+   const data=await resp.json().catch(()=>({}));
+   if(!resp.ok){
+     if(resp.status===401){localStorage.removeItem("clone-passcode");clonePasscode(true)}
+     throw new Error(data.message||"生成失败");
+   }
+   $("#copy-text").value=data.text||"";
+   $("#copy-copy").disabled=false;
+   $("#copy-meta").textContent="生成完成 ✅";
+ }catch(e){$("#copy-meta").textContent="⚠️ "+(e.message||e)}
+ $("#copy-run").disabled=false;
+};
+$("#copy-copy").onclick=()=>{navigator.clipboard.writeText($("#copy-text").value);toast("📋 已复制")};
+
+/* ===== 视频转 GIF / 图片转视频 ===== */
+const gifTool={file:null,blob:null,name:"动图.gif"};
+registerDrop("gif",files=>{
+ gifTool.file=files[0];$("#gif-run").disabled=false;
+ $("#gif-meta").textContent=`已选择 ${gifTool.file.name}（${fmtSize(gifTool.file.size)}）`;
+});
+async function loadGifLib(){
+ if(window.GIF)return window.GIF;
+ const urls=["https://fastly.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js",
+   "https://gcore.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js",
+   "https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"];
+ for(const u of urls){try{await loadScript(u);if(window.GIF)return window.GIF}catch(e){}}
+ throw new Error("GIF 库加载失败，请检查网络");
+}
+$("#gif-run").onclick=async()=>{
+ if(!gifTool.file)return;
+ $("#gif-run").disabled=true;
+ const progress=(msg,pct)=>{$("#gif-meta").textContent=msg;setProgress("#gif-progress",pct)};
+ try{
+   const GIF=await loadGifLib();
+   const video=document.createElement("video");
+   video.muted=true;video.playsInline=true;
+   video.src=URL.createObjectURL(gifTool.file);
+   await new Promise((res,rej)=>{video.onloadedmetadata=res;video.onerror=rej});
+   const start=+$("#gif-start").value||0,dur=Math.min(+$("#gif-dur").value||5,15);
+   const fps=+$("#gif-fps").value,W=+$("#gif-width").value;
+   const H=Math.round(W*video.videoHeight/video.videoWidth);
+   const c=makeCanvas(W,H),ctx=c.getContext("2d");
+   const workerScript=await (await fetch("/proxy/cdn/npm/gif.js@0.2.0/dist/gif.worker.js")).blob()
+     .then(b=>URL.createObjectURL(b)).catch(()=>"https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js");
+   const gif=new GIF({workers:2,quality:12,width:W,height:H,workerScript});
+   const frames=Math.floor(dur*fps);
+   for(let i=0;i<frames;i++){
+     video.currentTime=start+i/fps;
+     await new Promise(res=>{video.onseeked=res;setTimeout(res,800)});
+     ctx.drawImage(video,0,0,W,H);
+     gif.addFrame(ctx,{copy:true,delay:1000/fps});
+     progress(`正在抽帧 ${i+1}/${frames}…`,10+i/frames*60);
+   }
+   progress("正在编码 GIF…",75);
+   const blob=await new Promise((res,rej)=>{
+     gif.on("finished",res);gif.on("abort",rej);gif.render();
+   });
+   gifTool.blob=blob;gifTool.name="动图.gif";
+   const box=$("#gif-preview");box.innerHTML="";
+   const img=document.createElement("img");img.src=URL.createObjectURL(blob);
+   img.style.maxWidth="min(420px,100%)";img.style.borderRadius="14px";box.appendChild(img);
+   $("#gif-download").disabled=false;
+   progress(`GIF 生成完成 ✅ ${fmtSize(blob.size)}`,100);
+ }catch(e){console.warn(e);progress("⚠️ 生成失败："+(e.message||e),0)}
+ $("#gif-run").disabled=false;
+};
+$("#slides-btn").onclick=()=>$("#slides-picker").click();
+$("#slides-picker").onchange=async e=>{
+ const files=[...e.target.files];if(files.length<2){toast("至少选 2 张图片");return}
+ const progress=(msg,pct)=>{$("#gif-meta").textContent=msg;setProgress("#gif-progress",pct)};
+ try{
+   progress("正在合成幻灯片视频…",20);
+   const imgs=[];for(const f of files)imgs.push((await loadImageFile(f)).img);
+   const W=1080,H=1920,c=makeCanvas(W,H),ctx=c.getContext("2d");
+   const stream=c.captureStream(30);
+   const rec=new MediaRecorder(stream,{mimeType:"video/webm",videoBitsPerSecond:6000000});
+   const chunks=[];rec.ondataavailable=ev=>chunks.push(ev.data);
+   const done=new Promise(res=>rec.onstop=res);
+   rec.start();
+   for(let i=0;i<imgs.length;i++){
+     const img=imgs[i],s=Math.max(W/img.width,H/img.height);
+     ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+     ctx.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);
+     progress(`正在合成第 ${i+1}/${imgs.length} 张…`,20+i/imgs.length*70);
+     await new Promise(r=>setTimeout(r,2000));
+   }
+   rec.stop();await done;
+   gifTool.blob=new Blob(chunks,{type:"video/webm"});gifTool.name="幻灯片视频.webm";
+   const box=$("#gif-preview");box.innerHTML="";
+   const v=document.createElement("video");v.src=URL.createObjectURL(gifTool.blob);
+   v.controls=true;v.style.maxWidth="min(320px,100%)";v.style.borderRadius="14px";box.appendChild(v);
+   $("#gif-download").disabled=false;
+   progress(`幻灯片视频完成 ✅ ${fmtSize(gifTool.blob.size)}（WebM，抖音/剪映可导入）`,100);
+ }catch(err){console.warn(err);progress("⚠️ 合成失败："+(err.message||err),0)}
+};
+$("#gif-download").onclick=()=>{if(gifTool.blob)downloadBlob(gifTool.blob,gifTool.name)};
+
+/* ===== 提词器 ===== */
+bindRange("#prompt-font","#prompt-font-val",v=>v);
+bindRange("#prompt-speed","#prompt-speed-val",v=>v);
+$("#prompt-start").onclick=async()=>{
+ const stage=$("#prompt-stage"),scroll=$("#prompt-scroll");
+ scroll.textContent=$("#prompt-text").value;
+ scroll.style.fontSize=$("#prompt-font").value+"px";
+ scroll.style.transform=$("#prompt-mirror").checked?"scaleX(-1)":"";
+ stage.hidden=false;
+ try{await stage.requestFullscreen()}catch(e){}
+ let y=0,paused=false,last=performance.now();
+ const speed=+$("#prompt-speed").value*22;
+ stage.onclick=()=>{paused=!paused;last=performance.now()};
+ const step=now=>{
+   if(stage.hidden)return;
+   if(!paused){y+=(now-last)/1000*speed;scroll.style.marginTop=(-y)+"px"}
+   last=now;requestAnimationFrame(step);
+ };
+ requestAnimationFrame(step);
+ document.addEventListener("fullscreenchange",()=>{
+   if(!document.fullscreenElement)stage.hidden=true;
+ },{once:true});
+};
+
+/* ===== 敏感词检测 ===== */
+const SENSITIVE=[
+ ["极限词",["最便宜","全网最低","第一","唯一","顶级","极品","100%","百分百","绝对","永久","万能","无敌","史上最","国家级","世界级","首选","销量第一","领导品牌"]],
+ ["医疗功效",["治愈","根治","药到病除","包治","疗效","降血糖","降血压","减肥神器","瘦身神器","美白神器","祛斑神器","生发","防脱发"]],
+ ["引流违规",["加微信","加我微信","微信号","私聊购买","扫码加","加QQ","加qq","私信我领","点击链接购买","淘宝搜","拼多多搜","抖音号"]],
+ ["金融违规",["稳赚","保本","高收益","月入过万","躺赚","零风险"," guaranteed","暴富","刷单","兼职日结"]],
+ ["虚假承诺",["无效退款","假一赔十","官方认证","央视推荐","明星同款保证","不满意包退","免费领取"]],
+];
+const SAFE_REPLACE={"全网最低价":"价格很有优势","加微信私聊购买":"私信了解","最便宜":"很划算","全网最低":"价格很有优势","第一":"靠前","唯一":"少有","顶级":"高端","极品":"优质","100%":"大概率","百分百":"很有把握","绝对":"确实","永久":"长期","万能":"多功能","无敌":"很强","加微信":"私信","加我微信":"私信我","微信号":"联系方式","私聊购买":"私信了解","治愈":"改善","根治":"调理","稳赚":"有机会赚","保本":"风险较低","月入过万":"增加收入","无效退款":"不满意可咨询售后","免费领取":"限时体验"};
+$("#sens-run").onclick=()=>{
+ const text=$("#sens-text").value;
+ const hits=[];
+ for(const [cat,words] of SENSITIVE)
+   for(const w of words)if(text.includes(w))hits.push({cat,w});
+ const box=$("#sens-result");
+ if(!hits.length){
+   box.innerHTML='<p class="meta">✅ 未发现常见敏感词，可以发布（平台规则以官方为准）。</p>';
+   $("#sens-meta").textContent="检测通过 ✅";$("#sens-clean").disabled=true;return;
+ }
+ box.innerHTML=hits.map(h=>
+   `<p class="meta">⚠️ <b>${h.w}</b>（${h.cat}）${SAFE_REPLACE[h.w]?`→ 建议改成「${SAFE_REPLACE[h.w]}」`:"→ 建议删除或换说法"}</p>`).join("");
+ $("#sens-meta").textContent=`发现 ${hits.length} 处风险词`;
+ $("#sens-clean").disabled=false;
+};
+$("#sens-clean").onclick=()=>{
+ let text=$("#sens-text").value;
+ for(const [w,safe] of Object.entries(SAFE_REPLACE))text=text.split(w).join(safe);
+ $("#sens-text").value=text;$("#sens-run").click();
+ toast("🧹 已替换为安全说法");
+};
+
+/* ===== IP 检测 ===== */
+$("#ip-run").onclick=async()=>{
+ const q=$("#ip-query").value.trim();
+ $("#ip-meta").textContent="正在检测…";
+ try{
+   const resp=await fetch("/api/ip"+(q?("?q="+encodeURIComponent(q)):""));
+   const d=await resp.json();
+   const g=d.geo||{};
+   const isHosting=g.hosting===true,isProxy=g.proxy===true,isMobile=g.mobile===true;
+   const org=(g.org||g.isp||d.asOrganization||"");
+   const dcHints=/cloud|hosting|data ?center|server|vps|amazon|google|microsoft|azure|oracle|digitalocean|vultr|linode|hetzner|ovh|alibaba|tencent|huawei cloud/i;
+   let score=100,notes=[];
+   if(isHosting){score-=45;notes.push("机房/托管 IP（hosting）")}
+   if(isProxy){score-=35;notes.push("疑似代理/VPN 出口")}
+   if(dcHints.test(org)){score-=20;notes.push("运营商疑似云厂商/机房")}
+   if(isMobile){notes.push("移动网络 IP")}
+   if(!notes.length)notes.push("未发现机房/代理特征，疑似家庭宽带");
+   score=Math.max(0,score);
+   const level=score>=80?"🟢 纯净（疑似家宽）":score>=50?"🟡 一般":"🔴 不纯净（疑似机房/代理）";
+   const row=(k,v)=>v?`<p class="meta"><b>${k}：</b>${v}</p>`:"";
+   $("#ip-result").innerHTML=
+     row("IP 地址",d.ip)+
+     row("位置",[g.country,g.regionName,g.city].filter(Boolean).join(" ")||[d.country,d.region,d.city].filter(Boolean).join(" "))+
+     row("运营商 ISP",g.isp)+row("组织",g.org||d.asOrganization)+
+     row("ASN",g.as||(d.asn?("AS"+d.asn):""))+
+     row("时区",g.timezone||d.timezone)+
+     row("类型",isMobile?"移动网络":isHosting?"机房/托管":"固定宽带（推测）")+
+     `<p class="meta" style="margin-top:10px"><b>纯净度评分：${score} 分</b> ${level}</p>`+
+     notes.map(n=>`<p class="meta">· ${n}</p>`).join("")+
+     `<p class="meta" style="margin-top:8px">说明：纯净度为启发式判断（机房/代理标记+运营商特征），仅供参考；出口 IP 可能漂移，以实际测试为准。</p>`;
+   $("#ip-meta").textContent="检测完成 ✅";
+ }catch(e){$("#ip-meta").textContent="⚠️ 检测失败："+(e.message||e)}
+};
+
 </script>
 </body>
 </html>
