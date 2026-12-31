@@ -41,6 +41,17 @@ export default {
       headers.set("Cross-Origin-Resource-Policy", "cross-origin");
       return new Response(resp.body, { status: resp.status, headers });
     }
+    if (url.pathname.startsWith("/proxy/hf/")) {
+      const upstream = "https://hf-mirror.com/" + url.pathname.slice("/proxy/hf/".length);
+      const resp = await fetch(upstream + url.search, {
+        cf: { cacheEverything: true, cacheTtl: 86400 },
+      });
+      const headers = new Headers(resp.headers);
+      headers.set("Access-Control-Allow-Origin", "*");
+      headers.set("Cache-Control", "public, max-age=86400");
+      headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+      return new Response(resp.body, { status: resp.status, headers });
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");

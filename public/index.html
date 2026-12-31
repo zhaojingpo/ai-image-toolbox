@@ -2028,7 +2028,7 @@ $("#tts-ai").onclick=async()=>{
    lastFetchUrl=url;
    // 大陆优化：模型走 hf-mirror，引擎文件经本站域名代理
    if(url.startsWith("https://huggingface.co/"))
-     url=url.replace("https://huggingface.co/","https://hf-mirror.com/");
+     url=location.origin+"/proxy/hf/"+url.slice("https://huggingface.co/".length);
    else if(url.startsWith("https://cdn.jsdelivr.net/"))
      url=location.origin+"/proxy/cdn/"+url.slice("https://cdn.jsdelivr.net/".length);
    else if(url.startsWith("https://cdnjs.cloudflare.com/"))
