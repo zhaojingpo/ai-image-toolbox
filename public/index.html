@@ -1565,7 +1565,7 @@ function vaLoad(files){
  const stage=$("#va-stage");stage.innerHTML="";
  const video=document.createElement("video");
  video.src=va.url;video.controls=true;video.playsInline=true;
- video.style.maxWidth="100%";video.style.maxHeight="320px";video.style.borderRadius="12px";
+ video.style.width="min(100%,560px)";video.style.height="auto";video.style.borderRadius="12px";video.style.background="#000";
  video.onloadedmetadata=()=>{
    va.duration=video.duration||0;
    $("#va-meta").textContent=`${file.name} · ${fmtSize(file.size)} · 时长 ${va.duration?va.duration.toFixed(1)+" 秒":"未知"}，点「提取音频」`;
@@ -1617,9 +1617,22 @@ let lameModule=null;
 async function vaEncodeMp3(buffer,bitrate,onProgress){
  if(!lameModule){
    onProgress("正在加载 MP3 编码器…",55);
-   lameModule=await importWithFallback("/npm/lamejs@1.2.1/+esm");
+   const hosts=["https://fastly.jsdelivr.net","https://gcore.jsdelivr.net","https://cdn.jsdelivr.net","https://unpkg.com"];
+   let loaded=false;
+   for(const host of hosts){
+     try{
+       await new Promise((res,rej)=>{
+         const sc=document.createElement("script");
+         sc.src=host+"/npm/lamejs@1.2.1/lame.min.js";
+         sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);
+       });
+       if(window.lamejs&&window.lamejs.Mp3Encoder){loaded=true;break}
+     }catch(e){console.warn("MP3 编码器镜像失败，尝试下一个",host,e)}
+   }
+   if(!loaded)throw new Error("MP3 编码器加载失败，可改选 WAV 格式导出");
+   lameModule=window.lamejs;
  }
- const Mp3Encoder=lameModule.Mp3Encoder||(lameModule.default&&lameModule.default.Mp3Encoder);
+ const Mp3Encoder=lameModule.Mp3Encoder;
  if(!Mp3Encoder)throw new Error("MP3 编码器加载失败");
  const ch=Math.min(2,buffer.numberOfChannels),sr=buffer.sampleRate;
  const encoder=new Mp3Encoder(ch,sr,bitrate);
