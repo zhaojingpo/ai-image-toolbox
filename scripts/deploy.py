@@ -56,35 +56,55 @@ export default { async fetch(request, env) {
     headers.set('Cross-Origin-Resource-Policy','cross-origin');
     return new Response(resp.body, {status: resp.status, headers});
   }
+  if (url.pathname === '/api/clone-voices' && request.method === 'GET') {
+    if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'真神经克隆尚未配置密钥'}, {status:501});
+    const r = await fetch('https://api.siliconflow.cn/v1/audio/voice/list',
+      {headers:{Authorization:'Bearer '+env.SILICONFLOW_API_KEY}});
+    const data = await r.json().catch(()=>({}));
+    if (!r.ok) return Response.json({error:'list_failed', message:(data.message||'获取音色列表失败')+''}, {status:502});
+    const voices = (data.result||data.data||[]).map(v=>({uri:v.uri, name:v.customName||v.name||'未命名音色'}));
+    return Response.json({voices});
+  }
+  if (url.pathname === '/api/clone-voices/delete' && request.method === 'POST') {
+    if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured'}, {status:501});
+    let body; try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
+    if (!body.uri) return Response.json({error:'bad_uri'}, {status:400});
+    const r = await fetch('https://api.siliconflow.cn/v1/audio/voice/deletions', {method:'POST',
+      headers:{Authorization:'Bearer '+env.SILICONFLOW_API_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({uri:body.uri})});
+    if (!r.ok) { const d = await r.json().catch(()=>({}));
+      return Response.json({error:'delete_failed', message:(d.message||'删除失败')+''}, {status:502}); }
+    return Response.json({ok:true});
+  }
   if (url.pathname === '/api/clone-tts' && request.method === 'POST') {
     if (!env.SILICONFLOW_API_KEY) return Response.json({error:'not_configured', message:'真神经克隆尚未配置密钥'}, {status:501});
     let body;
     try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
     const text = (body.text||'').trim();
-    const refText = (body.refText||'').trim();
-    const audio = body.audio||'';
     if (!text || text.length > 1000) return Response.json({error:'bad_text', message:'文字需在 1–1000 字之间'}, {status:400});
-    if (!refText) return Response.json({error:'bad_ref_text', message:'请填写参考语音对应的文字'}, {status:400});
-    if (!audio.startsWith('data:audio/') || audio.length > 8*1024*1024) return Response.json({error:'bad_audio', message:'参考语音需为音频文件且小于约 6MB'}, {status:400});
     const headers = {Authorization:'Bearer '+env.SILICONFLOW_API_KEY, 'Content-Type':'application/json'};
-    const name = 'clone-' + Date.now().toString(36);
-    const up = await fetch('https://api.siliconflow.cn/v1/uploads/audio/voice', {method:'POST', headers,
-      body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', customName:name, text:refText, audio})});
-    const upData = await up.json().catch(()=>({}));
-    if (!up.ok || !upData.uri) return Response.json({error:'upload_failed', message:(upData.message||upData.error||'参考语音上传失败')+''}, {status:502});
-    try {
-      const sp = await fetch('https://api.siliconflow.cn/v1/audio/speech', {method:'POST', headers,
-        body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', input:text, voice:upData.uri,
-          response_format:'mp3', speed: Math.min(2, Math.max(0.5, +body.speed||1))})});
-      if (!sp.ok) {
-        const err = await sp.json().catch(()=>({}));
-        return Response.json({error:'speech_failed', message:(err.message||err.error||'合成失败')+''}, {status:502});
-      }
-      return new Response(sp.body, {headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
-    } finally {
-      fetch('https://api.siliconflow.cn/v1/audio/voice/deletions', {method:'POST', headers,
-        body: JSON.stringify({uri:upData.uri})}).catch(()=>{});
+    let voiceUri = (body.voiceUri||'').trim();
+    if (!voiceUri) {
+      const refText = (body.refText||'').trim();
+      const audio = body.audio||'';
+      if (!refText) return Response.json({error:'bad_ref_text', message:'请填写参考语音对应的文字'}, {status:400});
+      if (!audio.startsWith('data:audio/') || audio.length > 8*1024*1024) return Response.json({error:'bad_audio', message:'参考语音需为音频文件且小于约 6MB'}, {status:400});
+      const name = (((body.voiceName||'').trim().replace(/[^A-Za-z0-9_-]/g,'-').replace(/^-+|-+$/g,'')) || ('clone-' + Date.now().toString(36))).slice(0,40);
+      const up = await fetch('https://api.siliconflow.cn/v1/uploads/audio/voice', {method:'POST', headers,
+        body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', customName:name, text:refText, audio})});
+      const upData = await up.json().catch(()=>({}));
+      if (!up.ok || !upData.uri) return Response.json({error:'upload_failed', message:(upData.message||upData.error||'参考语音上传失败')+''}, {status:502});
+      voiceUri = upData.uri;
     }
+    const sp = await fetch('https://api.siliconflow.cn/v1/audio/speech', {method:'POST', headers,
+      body: JSON.stringify({model:'FunAudioLLM/CosyVoice2-0.5B', input:text, voice:voiceUri,
+        response_format:'mp3', speed: Math.min(2, Math.max(0.5, +body.speed||1))})});
+    if (!sp.ok) {
+      const err = await sp.json().catch(()=>({}));
+      return Response.json({error:'speech_failed', message:(err.message||err.error||'合成失败')+''}, {status:502});
+    }
+    const audioBuf = await sp.arrayBuffer();
+    return new Response(audioBuf, {headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store','X-Voice-Uri':voiceUri}});
   }
   if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not Found', {status:404});
   return new Response(await getHtml(), {headers: {'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless'}});

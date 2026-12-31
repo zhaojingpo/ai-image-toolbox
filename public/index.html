@@ -587,6 +587,15 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
           <input type="text" id="clone-ref-text" placeholder="把参考语音里说的话原样打出来，如：你好，我是小明，今天天气不错">
         </label>
       </div>
+      <div class="controls" style="margin-top:14px">
+        <label class="field" style="flex:1;min-width:220px">📁 已存档音色（克隆一次，之后直接选用）
+          <select id="clone-archive"><option value="">— 不使用存档，用上面的参考语音新克隆 —</option></select>
+        </label>
+        <label class="field" style="min-width:160px">存档名称
+          <input type="text" id="clone-voice-name" placeholder="如：我的声音">
+        </label>
+        <button class="btn ghost" id="clone-archive-delete" disabled>🗑 删除存档</button>
+      </div>
       <div class="actions" style="margin-top:12px">
         <button class="btn" id="clone-neural" disabled>🧠 真神经克隆朗读</button>
         <button class="btn green" id="clone-neural-download" disabled>⬇ 下载克隆音频</button>
@@ -2072,20 +2081,61 @@ $("#clone-record").onclick=async()=>{
 };
 $("#clone-apply").onclick=ttsSpeak;
 let cloneNeuralBlob=null;
+async function loadCloneArchive(selectUri){
+ try{
+   const resp=await fetch("/api/clone-voices");
+   if(!resp.ok)return;
+   const data=await resp.json();
+   const sel=$("#clone-archive"),prev=selectUri||sel.value;
+   const names=JSON.parse(localStorage.getItem("clone-voice-names")||"{}");
+   sel.innerHTML='<option value="">— 不使用存档，用上面的参考语音新克隆 —</option>'+
+     (data.voices||[]).map(v=>`<option value="${v.uri}">🎙️ ${names[v.uri]||v.name}</option>`).join("");
+   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+   updateCloneNeuralBtn();
+ }catch(e){console.warn(e)}
+}
+function updateCloneNeuralBtn(){
+ const hasArchive=!!$("#clone-archive").value;
+ $("#clone-neural").disabled=!(hasArchive||tts.cloneFile);
+ $("#clone-archive-delete").disabled=!hasArchive;
+ if(hasArchive&&!$("#clone-neural-meta").textContent.includes("完成"))$("#clone-neural-meta").textContent="已选择存档音色，输入文字点「🧠 真神经克隆朗读」直接合成，不用再上传参考语音。";
+}
+$("#clone-archive").onchange=updateCloneNeuralBtn;
+$("#clone-archive-delete").onclick=async()=>{
+ const uri=$("#clone-archive").value;
+ if(!uri)return;
+ if(!confirm("确定删除这个存档音色吗？删除后需重新克隆。"))return;
+ try{
+   const resp=await fetch("/api/clone-voices/delete",{method:"POST",
+     headers:{"Content-Type":"application/json"},body:JSON.stringify({uri})});
+   if(!resp.ok)throw new Error("删除失败");
+   toast("🗑 存档音色已删除");
+   loadCloneArchive("");
+ }catch(e){toast("删除存档失败，请重试")}
+};
+loadCloneArchive();
 $("#clone-neural").onclick=async()=>{
  const text=$("#tts-text").value.trim();
  const refText=$("#clone-ref-text").value.trim();
- if(!tts.cloneFile){toast("先上传或录制参考语音");return}
+ const archiveUri=$("#clone-archive").value;
+ if(!archiveUri&&!tts.cloneFile){toast("先上传或录制参考语音，或选择已存档音色");return}
  if(!text){toast("先输入要朗读的文字");return}
- if(!refText){toast("请填写参考语音对应的文字");$("#clone-ref-text").focus();return}
+ if(!archiveUri&&!refText){toast("请填写参考语音对应的文字");$("#clone-ref-text").focus();return}
  $("#clone-neural").disabled=true;$("#clone-neural-download").disabled=true;
  $("#clone-neural-meta").textContent="🧠 正在真神经克隆合成…（云端 CosyVoice2，约几秒到十几秒）";
  try{
-   const dataUrl=await new Promise((resolve,reject)=>{
-     const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(tts.cloneFile);
-   });
+   let payload;
+   if(archiveUri){
+     payload={text,voiceUri:archiveUri,speed:+$("#tts-rate").value};
+   }else{
+     const dataUrl=await new Promise((resolve,reject)=>{
+       const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(tts.cloneFile);
+     });
+     payload={text,refText,audio:dataUrl,speed:+$("#tts-rate").value,
+       voiceName:$("#clone-voice-name").value.trim()||undefined};
+   }
    const resp=await fetch("/api/clone-tts",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({text,refText,audio:dataUrl,speed:+$("#tts-rate").value})});
+     body:JSON.stringify(payload)});
    if(!resp.ok){
      const err=await resp.json().catch(()=>({}));
      throw new Error(err.message||("合成失败（"+resp.status+"）"));
@@ -2096,7 +2146,17 @@ $("#clone-neural").onclick=async()=>{
    audio.src=URL.createObjectURL(cloneNeuralBlob);audio.controls=true;audio.style.width="100%";
    box.appendChild(audio);audio.play().catch(()=>{});
    $("#clone-neural-download").disabled=false;
-   $("#clone-neural-meta").textContent=`真神经克隆完成 ✅ MP3 · ${fmtSize(cloneNeuralBlob.size)}，可播放或下载`;
+   const newUri=resp.headers.get("X-Voice-Uri");
+   if(newUri&&!archiveUri){
+     const displayName=$("#clone-voice-name").value.trim();
+     if(displayName){
+       const names=JSON.parse(localStorage.getItem("clone-voice-names")||"{}");
+       names[newUri]=displayName;
+       localStorage.setItem("clone-voice-names",JSON.stringify(names));
+     }
+   }
+   $("#clone-neural-meta").textContent=`真神经克隆完成 ✅ MP3 · ${fmtSize(cloneNeuralBlob.size)}，可播放或下载${archiveUri?"（存档音色）":"，音色已存档"}`;
+   loadCloneArchive(newUri);
  }catch(e){
    console.warn(e);
    $("#clone-neural-meta").textContent="⚠️ "+(e.message||e);
