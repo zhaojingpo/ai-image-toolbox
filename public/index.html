@@ -834,10 +834,12 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
       <p>用本站域名生成临时邮箱，接收注册邮件和验证码。邮件保留 24 小时后自动删除。知道地址的人都能看到收件箱，请勿用于重要账号。</p></div>
     <div class="controls">
       <label class="field" style="flex:1;min-width:280px">你的临时邮箱<input type="text" id="tempmail-addr" readonly></label>
+      <label class="field" style="flex:1;min-width:220px">自定义前缀<input type="text" id="tempmail-custom" placeholder="如：zhangsan（@19860213.xyz）"></label>
     </div>
     <div class="actions">
       <button class="btn" id="tempmail-copy">📋 复制地址</button>
-      <button class="btn ghost" id="tempmail-new">🎲 换一个新邮箱</button>
+      <button class="btn ghost" id="tempmail-new">🎲 随机新邮箱</button>
+      <button class="btn ghost" id="tempmail-use-custom">✏️ 使用自定义邮箱</button>
       <button class="btn ghost" id="tempmail-refresh">🔄 刷新收件箱</button>
       <button class="btn ghost" id="tempmail-clear">🧹 清空</button>
       <span class="meta" id="tempmail-meta"></span>
@@ -3182,6 +3184,12 @@ function tempmailRender(mails){
      ${code?`<p class="meta" style="font-size:20px;margin:8px 0">验证码：<b style="color:#22e58a;letter-spacing:2px">${code[0]}</b>
        <button class="btn ghost" data-copy-code="${code[0]}" style="padding:4px 12px">📋 复制</button></p>`:""}
      <p class="meta" style="white-space:pre-wrap;max-height:220px;overflow:auto">${m.text.replace(/</g,"&lt;")}</p>
+     <div style="margin-top:8px"><button class="btn ghost" data-reply="${i}" style="padding:6px 14px">↩️ 回复这封邮件</button></div>
+     <div id="tempmail-reply-${i}" hidden style="margin-top:10px">
+       <textarea class="tts-text" id="tempmail-reply-text-${i}" placeholder="输入回复内容…" style="min-height:90px"></textarea>
+       <div class="actions"><button class="btn" data-send-reply="${i}">📤 发送回复</button>
+       <span class="meta" id="tempmail-reply-meta-${i}"></span></div>
+     </div>
    </div>`;
  }).join("");
  box.querySelectorAll("[data-copy-code]").forEach(b=>b.onclick=()=>{
@@ -3197,6 +3205,43 @@ async function tempmailRefresh(){
  }catch(e){}
 }
 $("#tempmail-new").onclick=()=>{tempmailNew();tempmailRefresh()};
+$("#tempmail-use-custom").onclick=()=>{
+ const prefix=$("#tempmail-custom").value.trim().toLowerCase().replace(/@.*$/,"");
+ if(!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(prefix)){toast("前缀只能用小写字母、数字、点、下划线、横线，2-31位");return}
+ tempmail.addr=prefix+"@19860213.xyz";
+ localStorage.setItem("temp-mail-addr",tempmail.addr);
+ tempmailRender([]);tempmailRefresh();
+ $("#tempmail-meta").textContent="已切换到自定义邮箱 ✅";
+ toast("✏️ 已使用 "+tempmail.addr);
+};
+let tempmailMails=[];
+const _tempmailRender=tempmailRender;
+tempmailRender=function(mails){
+ tempmailMails=mails;_tempmailRender(mails);
+ document.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{
+   const box=document.getElementById("tempmail-reply-"+b.dataset.reply);
+   box.hidden=!box.hidden;
+ });
+ document.querySelectorAll("[data-send-reply]").forEach(b=>b.onclick=async()=>{
+   const i=b.dataset.sendReply,m=tempmailMails[i];
+   const text=document.getElementById("tempmail-reply-text-"+i).value.trim();
+   const meta=document.getElementById("tempmail-reply-meta-"+i);
+   if(!text){toast("先输入回复内容");return}
+   b.disabled=true;meta.textContent="正在发送…";
+   try{
+     const resp=await fetch("/api/mail/reply",{method:"POST",
+       headers:cloneHeaders({"Content-Type":"application/json"}),
+       body:JSON.stringify({from:tempmail.addr,to:m.from,subject:"Re: "+m.subject,text})});
+     const data=await resp.json().catch(()=>({}));
+     if(!resp.ok){
+       if(resp.status===401){localStorage.removeItem("clone-passcode");clonePasscode(true)}
+       throw new Error(data.message||"发送失败");
+     }
+     meta.textContent="回复已发送 ✅";toast("📤 回复已发送");
+   }catch(e){meta.textContent="⚠️ "+(e.message||e)}
+   b.disabled=false;
+ });
+};
 $("#tempmail-copy").onclick=()=>{navigator.clipboard.writeText(tempmail.addr);toast("📋 邮箱地址已复制")};
 $("#tempmail-refresh").onclick=()=>{tempmailRefresh();toast("🔄 已刷新")};
 $("#tempmail-clear").onclick=async()=>{
