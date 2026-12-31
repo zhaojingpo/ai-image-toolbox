@@ -555,6 +555,13 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
       <button class="btn" id="tts-play">▶ 开始朗读</button>
       <button class="btn ghost" id="tts-pause" disabled>⏸ 暂停</button>
       <button class="btn ghost" id="tts-stop" disabled>⏹ 停止</button>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px">AI 音色
+        <select id="tts-ai-voice" style="max-width:200px">
+          <option value="huayan">🌸 华妍 · 女声</option>
+          <option value="chaowen">🎙️ 朝文 · 男声</option>
+          <option value="xiao_ya">🍭 小雅 · 女声</option>
+        </select>
+      </label>
       <button class="btn" id="tts-ai">🤖 AI 神经语音生成</button>
       <button class="btn green" id="tts-ai-download" disabled>⬇ 下载 WAV</button>
       <span class="meta" id="tts-meta"></span>
@@ -2063,6 +2070,23 @@ $("#clone-clear").onclick=()=>{
 
 /* AI 神经语音：Piper 中文模型本地合成（无系统语音时的兜底，可下载 WAV） */
 let piperModule=null,ttsAiBlob=null;
+(function(){
+ const sel=$("#tts-ai-voice");
+ const saved=localStorage.getItem("tts-ai-voice");
+ if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
+ const savedText=localStorage.getItem("tts-text-restore");
+ if(savedText){$("#tts-text").value=savedText;localStorage.removeItem("tts-text-restore")}
+ sel.onchange=()=>{
+   localStorage.setItem("tts-ai-voice",sel.value);
+   if(tts.aiGenerated){
+     localStorage.setItem("tts-text-restore",$("#tts-text").value);
+     toast("切换 AI 音色需重新加载模型，正在刷新…");
+     setTimeout(()=>location.reload(),600);
+   }else{
+     toast("AI 音色已切换，点「🤖 AI 神经语音生成」试听（首次需下载该音色模型）");
+   }
+ };
+})();
 $("#tts-ai").onclick=async()=>{
  const text=$("#tts-text").value.trim();
  if(!text){toast("先输入要朗读的文字");return}
@@ -2076,8 +2100,15 @@ $("#tts-ai").onclick=async()=>{
    let url=typeof input==="string"?input:(input&&input.url)||"";
    lastFetchUrl=url;
    // 大陆优化：模型走 hf-mirror，引擎文件经本站域名代理
-   if(url.startsWith("https://huggingface.co/"))
-     url=location.origin+"/proxy/hf/"+url.slice("https://huggingface.co/".length);
+   if(url.startsWith("https://huggingface.co/")){
+     const aiVoice=$("#tts-ai-voice").value;
+     if(aiVoice!=="huayan"&&url.includes("zh_CN-huayan-medium.onnx")){
+       const ext=url.endsWith(".json")?".json":"";
+       url=location.origin+`/proxy/hf/rhasspy/piper-voices/resolve/main/zh/zh_CN/${aiVoice}/medium/zh_CN-${aiVoice}-medium.onnx${ext}`;
+     }else{
+       url=location.origin+"/proxy/hf/"+url.slice("https://huggingface.co/".length);
+     }
+   }
    else if(url.startsWith("https://cdn.jsdelivr.net/"))
      url=location.origin+"/proxy/cdn/"+url.slice("https://cdn.jsdelivr.net/".length);
    else if(url.startsWith("https://cdnjs.cloudflare.com/"))
@@ -2088,6 +2119,11 @@ $("#tts-ai").onclick=async()=>{
    });
  };
  try{
+   const aiVoice=$("#tts-ai-voice").value;
+   if(localStorage.getItem("tts-ai-voice-cached")!==aiVoice){
+     try{const root=await navigator.storage.getDirectory();await root.removeEntry("piper",{recursive:true})}catch(e){}
+     localStorage.setItem("tts-ai-voice-cached",aiVoice);
+   }
    if(!piperModule){
      progress("正在加载 AI 语音引擎…",10);
      piperModule=await importWithFallback("/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm");
@@ -2112,7 +2148,7 @@ $("#tts-ai").onclick=async()=>{
    }else{
      wav=await piperModule.predict({text,voiceId:"zh_CN-huayan-medium"},onProgress);
    }
-   ttsAiBlob=wav;
+   ttsAiBlob=wav;tts.aiGenerated=true;
    const box=$("#tts-audio");box.innerHTML="";
    const audio=document.createElement("audio");
    audio.src=URL.createObjectURL(wav);audio.controls=true;audio.style.width="100%";
