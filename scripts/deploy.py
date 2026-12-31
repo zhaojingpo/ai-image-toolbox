@@ -35,6 +35,18 @@ export default { async fetch(request) {
     headers.set('Cache-Control','public, max-age=86400');
     return new Response(resp.body, {status: resp.status, headers});
   }
+  if (url.pathname.startsWith('/proxy/cdn/')) {
+    const rest = url.pathname.slice('/proxy/cdn/'.length);
+    const upstream = rest.startsWith('cdnjs/')
+      ? 'https://cdnjs.cloudflare.com/' + rest.slice('cdnjs/'.length)
+      : 'https://cdn.jsdelivr.net/' + rest;
+    const resp = await fetch(upstream + url.search, {cf:{cacheEverything:true, cacheTtl:86400}});
+    const headers = new Headers(resp.headers);
+    headers.set('Access-Control-Allow-Origin','*');
+    headers.set('Cache-Control','public, max-age=86400');
+    headers.set('Cross-Origin-Resource-Policy','cross-origin');
+    return new Response(resp.body, {status: resp.status, headers});
+  }
   if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not Found', {status:404});
   return new Response(await getHtml(), {headers: {'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless'}});
 } };

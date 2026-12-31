@@ -2022,13 +2022,21 @@ $("#tts-ai").onclick=async()=>{
  const progress=(msg,pct)=>{$("#tts-meta").textContent=msg;setProgress("#tts-progress",pct)};
  // 大陆优化：模型下载改走 hf-mirror
  const originalFetch=window.fetch;
+ let lastFetchUrl="";
  window.fetch=(input,init)=>{
-   const url=typeof input==="string"?input:(input&&input.url)||"";
-   if(url.startsWith("https://huggingface.co/")){
-     const mirrored=url.replace("https://huggingface.co/","https://hf-mirror.com/");
-     return originalFetch(mirrored,init);
-   }
-   return originalFetch(input,init);
+   let url=typeof input==="string"?input:(input&&input.url)||"";
+   lastFetchUrl=url;
+   // 大陆优化：模型走 hf-mirror，引擎文件经本站域名代理
+   if(url.startsWith("https://huggingface.co/"))
+     url=url.replace("https://huggingface.co/","https://hf-mirror.com/");
+   else if(url.startsWith("https://cdn.jsdelivr.net/"))
+     url=location.origin+"/proxy/cdn/"+url.slice("https://cdn.jsdelivr.net/".length);
+   else if(url.startsWith("https://cdnjs.cloudflare.com/"))
+     url=location.origin+"/proxy/cdn/cdnjs/"+url.slice("https://cdnjs.cloudflare.com/".length);
+   return originalFetch(url,init).catch(err=>{
+     err.message=(err.message||err)+"（"+lastFetchUrl.split("/").slice(0,4).join("/")+"…）";
+     throw err;
+   });
  };
  try{
    if(!piperModule){
