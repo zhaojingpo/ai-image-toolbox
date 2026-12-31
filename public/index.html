@@ -2044,11 +2044,25 @@ $("#tts-ai").onclick=async()=>{
      piperModule=await importWithFallback("/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm");
    }
    progress("正在生成 AI 语音（首次需下载模型约 48MB）…",25);
-   const wav=await piperModule.predict(
-     {text,voiceId:"zh_CN-huayan-x_low"},
-     p=>{
-       if(p&&p.total)progress(`首次下载 AI 语音模型 ${Math.round(p.loaded/p.total*100)}%（之后缓存本地）`,25+p.loaded/p.total*55);
+   const onProgress=p=>{
+     if(p&&p.total)progress(`首次下载 AI 语音模型 ${Math.round(p.loaded/p.total*100)}%（之后缓存本地）`,25+p.loaded/p.total*55);
+   };
+   let wav;
+   if(piperModule.TtsSession){
+     // 引擎文件全部经本站域名代理，避免直连海外 CDN 失败
+     const session=await piperModule.TtsSession.create({
+       voiceId:"zh_CN-huayan-x_low",
+       progress:onProgress,
+       wasmPaths:{
+         onnxWasm:location.origin+"/proxy/cdn/cdnjs/ajax/libs/onnxruntime-web/1.18.0/",
+         piperData:location.origin+"/proxy/cdn/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data",
+         piperWasm:location.origin+"/proxy/cdn/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
+       },
      });
+     wav=await session.predict(text);
+   }else{
+     wav=await piperModule.predict({text,voiceId:"zh_CN-huayan-x_low"},onProgress);
+   }
    ttsAiBlob=wav;
    const box=$("#tts-audio");box.innerHTML="";
    const audio=document.createElement("audio");
