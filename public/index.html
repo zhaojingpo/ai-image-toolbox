@@ -55,15 +55,28 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:rg
 .stat b{display:block;font-size:21px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{font-size:12.5px;color:var(--muted)}
 /* 功能卡片入口 */
-.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px;margin:34px 0 8px}
-.tool-card{text-align:left;padding:20px 18px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);color:var(--text);transition:.3s;position:relative;overflow:hidden}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:38px 0 8px;text-align:left}
+@media(max-width:560px){.tool-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.home-title{margin-top:44px;font-size:clamp(22px,3.4vw,30px);font-weight:850}
+.home-title span{color:var(--muted);font-size:15px;font-weight:600;margin-left:10px}
+body.view-home .panel,body.view-home .tool-toolbar,body.view-home #tabs{display:none!important}
+body.view-tool .hero,body.view-tool .features,body.view-tool .faq{display:none!important}
+.tool-toolbar{display:flex;align-items:center;gap:14px;margin:26px 0 4px;flex-wrap:wrap}
+.back-home{border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 20px;border-radius:999px;font-size:15px;font-weight:750;transition:.25s}
+.back-home:hover{border-color:var(--violet);transform:translateX(-2px)}
+.crumb{color:var(--muted2);font-size:14px}
+.crumb b{color:var(--text)}
+.tool-card{text-align:left;padding:26px 24px;cursor:pointer;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);color:var(--text);transition:.3s;position:relative;overflow:hidden}
 .tool-card::before{content:"";position:absolute;inset:0;background:radial-gradient(320px 160px at var(--mx,50%) var(--my,0%),rgba(124,92,255,.22),transparent 65%);opacity:0;transition:.3s}
 .tool-card:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.55)}
 .tool-card:hover::before{opacity:1}
 .tool-card.active{border-color:var(--violet);background:linear-gradient(160deg,rgba(124,92,255,.18),rgba(0,212,255,.08))}
-.tool-card .ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;margin-bottom:12px;background:var(--card2);border:1px solid var(--line)}
-.tool-card h3{font-size:16.5px;margin-bottom:3px}
-.tool-card p{font-size:12.5px;color:var(--muted);line-height:1.5}
+.tool-card .ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;margin-bottom:16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.tool-card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tool-card .tags span{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.22)}
+.tool-card .enter{margin-top:16px;font-size:14px;font-weight:800;color:#7dd8ff}
+.tool-card h3{font-size:20px;margin-bottom:6px}
+.tool-card p{font-size:14px;color:var(--muted);line-height:1.6;min-height:44px}
 /* 面板 */
 .panel{display:none;margin:26px 0 10px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.02));backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:clamp(20px,3.4vw,38px);animation:rise .45s ease}
 .panel.active{display:block}
@@ -176,11 +189,11 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
 @media(max-width:640px){.hero{padding:42px 0 22px}.logo small{display:none}.drop{padding:34px 14px}input[type=range]{width:140px}}
 </style>
 </head>
-<body>
+<body class="view-home">
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
 <header><div class="wrap nav">
-  <a class="logo" href="#"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 100 100"><path d="M14 78 L40 38 L56 60 L66 46 L88 78 Z" fill="#fff"/><circle cx="70" cy="26" r="11" fill="#fff"/></svg></span><span>AI 图像工具箱<small>IMAGE TOOLBOX</small></span></a>
+  <a class="logo" href="#home" id="logo-home"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 100 100"><path d="M14 78 L40 38 L56 60 L66 46 L88 78 Z" fill="#fff"/><circle cx="70" cy="26" r="11" fill="#fff"/></svg></span><span>AI 图像工具箱<small>IMAGE TOOLBOX</small></span></a>
   <nav class="tabs" id="tabs" aria-label="工具切换"></nav>
 </div></header>
 
@@ -195,8 +208,14 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
     </div>
+    <h2 class="home-title">选择工具<span>点任意卡片进入使用，全部免费</span></h2>
     <div class="tool-grid" id="toolGrid"></div>
   </section>
+
+  <div class="tool-toolbar">
+    <button class="back-home" id="back-home">← 返回首页</button>
+    <span class="crumb">首页 / <b id="crumb-tool"></b></span>
+  </div>
 
   <!-- 1 抠图 -->
   <section class="panel" id="panel-cutout">
@@ -544,15 +563,15 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0 44px;text
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const TOOLS=[
- {id:"cutout",icon:"✂️",name:"AI 抠图",desc:"一键去背景，透明 PNG"},
- {id:"upscale",icon:"🔍",name:"AI 超清",desc:"无损放大，模糊变清晰"},
- {id:"idphoto",icon:"🪪",name:"AI 证件照",desc:"换底色，标准尺寸"},
- {id:"compress",icon:"🗜️",name:"AI 压缩",desc:"批量瘦身，体积大减"},
- {id:"restore",icon:"🕰️",name:"AI 修复",desc:"老照片褪色模糊焕新"},
- {id:"watermark",icon:"💧",name:"AI 水印",desc:"批量加水印 / 去水印"},
- {id:"resize",icon:"📐",name:"统一尺寸",desc:"批量改成同一规格"},
- {id:"ico",icon:"🎯",name:"ICO 图标",desc:"多尺寸图标一键生成"},
- {id:"videoaudio",icon:"🎬",name:"视频提音频",desc:"视频声音导出 MP3/WAV"},
+ {id:"cutout",icon:"✂️",name:"AI 抠图",desc:"一键去掉图片背景，导出透明 PNG。商品图、人物、海报都能抠。",color:"linear-gradient(135deg,#7c5cff,#00d4ff)",tags:["⚡ 极速","🤖 真 AI 可选"]},
+ {id:"upscale",icon:"🔍",name:"AI 超清",desc:"模糊小图放大变清晰，最高 4 倍 / 4K，细节更锐利。",color:"linear-gradient(135deg,#00d4ff,#22e58a)",tags:["⚡ 极速","🤖 真 AI 可选"]},
+ {id:"idphoto",icon:"🪪",name:"AI 证件照",desc:"在家拍证件照：自动抠图换底色，一寸二寸签证 14 种尺寸。",color:"linear-gradient(135deg,#ff5ca8,#ffb35c)",tags:["⚡ 极速","🤖 真 AI 可选","🖨️ 打印排版"]},
+ {id:"compress",icon:"🗜️",name:"AI 压缩",desc:"批量压缩图片体积，尺寸不变、画质可控，打包下载。",color:"linear-gradient(135deg,#22e58a,#a8e063)",tags:["⚡ 极速","📦 批量 ZIP"]},
+ {id:"restore",icon:"🕰️",name:"AI 修复",desc:"老照片褪色、发黄、模糊一键焕新，也可滑杆精细微调。",color:"linear-gradient(135deg,#ffb35c,#ff5c5c)",tags:["⚡ 极速","🤖 真 AI 可选"]},
+ {id:"watermark",icon:"💧",name:"AI 水印",desc:"批量给图片加文字/Logo 水印防盗图，也能涂抹去水印。",color:"linear-gradient(135deg,#4facfe,#7c5cff)",tags:["⚡ 极速","📦 批量 ZIP"]},
+ {id:"resize",icon:"📐",name:"统一尺寸",desc:"一批图片改成同一个规格，电商主图、课件配图批量搞定。",color:"linear-gradient(135deg,#a8e063,#00d4ff)",tags:["⚡ 极速","📦 批量 ZIP"]},
+ {id:"ico",icon:"🎯",name:"ICO 图标",desc:"图片转 ICO 图标，16–256 七种尺寸勾选打包成一个文件。",color:"linear-gradient(135deg,#ff5c5c,#ff5ca8)",tags:["⚡ 极速","🎯 多尺寸"]},
+ {id:"videoaudio",icon:"🎬",name:"视频提音频",desc:"把视频里的声音提取成 MP3 / WAV，可裁剪片段。",color:"linear-gradient(135deg,#7c5cff,#ff5ca8)",tags:["⚡ 极速","🎵 MP3/WAV"]},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -709,22 +728,44 @@ function demoImageFile(faded){
 function buildNav(){
  const tabs=$("#tabs"),grid=$("#toolGrid");
  TOOLS.forEach(t=>{
-   const b=document.createElement("button");b.className="tab"+(t.id===currentTool?" active":"");
-   b.textContent=t.icon+" "+t.name;b.dataset.tool=t.id;b.onclick=()=>switchTool(t.id);tabs.appendChild(b);
-   const card=document.createElement("button");card.className="tool-card"+(t.id===currentTool?" active":"");
-   card.innerHTML=`<div class="ico">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>`;
-   card.onclick=()=>{switchTool(t.id);$("#panel-"+t.id).scrollIntoView({behavior:"smooth",block:"start"})};
+   const b=document.createElement("button");b.className="tab";
+   b.textContent=t.icon+" "+t.name;b.dataset.tool=t.id;
+   b.onclick=()=>{location.hash=t.id};tabs.appendChild(b);
+   const card=document.createElement("button");card.className="tool-card";
+   card.setAttribute("aria-label","进入"+t.name);
+   card.innerHTML=`<div class="ico" style="background:${t.color}">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>
+     <div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join("")}</div>
+     <div class="enter">进入工具 →</div>`;
+   card.onclick=()=>{location.hash=t.id};
    card.onmousemove=e=>{const r=card.getBoundingClientRect();card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%")};
    grid.appendChild(card);
  });
+ $("#back-home").onclick=()=>{location.hash="home"};
 }
 function switchTool(id){
  currentTool=id;
+ const tool=TOOLS.find(t=>t.id===id);
+ document.body.classList.remove("view-home");
+ document.body.classList.add("view-tool");
  $$(".tab").forEach((el,i)=>el.classList.toggle("active",TOOLS[i].id===id));
- $$(".tool-card").forEach((el,i)=>el.classList.toggle("active",TOOLS[i].id===id));
  $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+id));
- history.replaceState(null,"","#"+id);
+ $("#crumb-tool").textContent=tool?tool.icon+" "+tool.name:"";
+ document.title=(tool?tool.name+" · ":"")+"AI 图像工具箱";
+ window.scrollTo({top:0,behavior:"instant"});
 }
+function goHome(){
+ document.body.classList.remove("view-tool");
+ document.body.classList.add("view-home");
+ $$(".panel").forEach(p=>p.classList.remove("active"));
+ document.title="AI 图像工具箱 · 抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸 / ICO / 视频提音频";
+ window.scrollTo({top:0,behavior:"instant"});
+}
+function route(){
+ const id=(location.hash||"").replace("#","");
+ if(TOOLS.some(t=>t.id===id))switchTool(id);
+ else goHome();
+}
+window.addEventListener("hashchange",route);
 /* 文件导入：点击 / 拖放 / 粘贴 */
 const dropHandlers={};
 function registerDrop(key,handler,multi){
@@ -745,7 +786,8 @@ function registerDrop(key,handler,multi){
 document.addEventListener("paste",e=>{
  const files=[...(e.clipboardData||{}).files||[]].filter(f=>f.type.startsWith("image/"));
  if(!files.length)return;
- const key={cutout:"cutout",upscale:"upscale",idphoto:"idphoto",restore:"restore",watermark:"wmremove"}[currentTool];
+ if(document.body.classList.contains("view-home"))return;
+ const key={cutout:"cutout",upscale:"upscale",idphoto:"idphoto",restore:"restore",watermark:"wmremove",ico:"ico"}[currentTool];
  if(key&&dropHandlers[key]){dropHandlers[key].handler(files);toast("已粘贴图片 📋")}
 });
 /* 通用小控件 */
@@ -1742,8 +1784,7 @@ $("#va-demo").onclick=async()=>{
 
 /* 初始化 */
 buildNav();
-const startTool=(location.hash||"").replace("#","");
-switchTool(TOOLS.some(t=>t.id===startTool)?startTool:"cutout");
+route();
 </script>
 </body>
 </html>
