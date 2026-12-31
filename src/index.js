@@ -7,6 +7,9 @@ export default {
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    // 跨源隔离：让 AI 抠图的 WASM 推理可用多线程（SharedArrayBuffer）
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     if ((headers.get("content-type") || "").includes("text/html")) {
       headers.set("Cache-Control", "public, max-age=300");
     }
