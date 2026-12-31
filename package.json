@@ -1,0 +1,13 @@
+{
+  "name": "ai-image-toolbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 图像工具箱：抠图 / 超清 / 证件照 / 压缩 / 修复 / 水印 / 改尺寸，全部浏览器本地处理",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
