@@ -206,9 +206,9 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
   <section class="hero">
     <span class="badge"><span class="dot"></span>永久免费 · 免登录 · 无广告 · 大多本地处理</span>
     <h1>一个网页，搞定<br><span class="grad">自媒体创作</span></h1>
-    <p>抠图、封面、字幕、配音克隆、标题文案、九宫格、二维码、提词器、敏感词、IP 检测 —— 二十一大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
+    <p>抠图、封面、字幕、配音克隆、标题文案、九宫格、二维码、提词器、敏感词、IP 检测 —— 二十二大工具大多在你的浏览器里本地运行，文件不离开你的设备（真神经语音克隆为云端合成）。</p>
     <div class="hero-stats">
-      <div class="stat"><b>21 大工具</b><span>一个链接全搞定</span></div>
+      <div class="stat"><b>22 大工具</b><span>一个链接全搞定</span></div>
       <div class="stat"><b>本地优先</b><span>图片音频不上传</span></div>
       <div class="stat"><b>不限次数</b><span>批量处理随便用</span></div>
       <div class="stat"><b>免登录</b><span>打开链接即用</span></div>
@@ -828,6 +828,23 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
     <p class="meta" style="margin-top:12px">⚠️ 以上为随机生成的虚构测试数据，证件号仅为格式示例、不保证真实有效，请勿用于冒充他人或任何违法用途。</p>
   </section>
 
+  <!-- 22 临时邮箱 -->
+  <section class="panel" id="panel-tempmail">
+    <div class="panel-head"><h2>临时<span class="grad">邮箱</span></h2><span class="chip">@19860213.xyz</span>
+      <p>用本站域名生成临时邮箱，接收注册邮件和验证码。邮件保留 24 小时后自动删除。知道地址的人都能看到收件箱，请勿用于重要账号。</p></div>
+    <div class="controls">
+      <label class="field" style="flex:1;min-width:280px">你的临时邮箱<input type="text" id="tempmail-addr" readonly></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="tempmail-copy">📋 复制地址</button>
+      <button class="btn ghost" id="tempmail-new">🎲 换一个新邮箱</button>
+      <button class="btn ghost" id="tempmail-refresh">🔄 刷新收件箱</button>
+      <button class="btn ghost" id="tempmail-clear">🧹 清空</button>
+      <span class="meta" id="tempmail-meta"></span>
+    </div>
+    <div id="tempmail-list" style="margin-top:14px"></div>
+  </section>
+
   <section class="features">
     <div class="feature"><div class="ico">🔒</div><h3>隐私优先，本地处理</h3><p>所有图片都在你的浏览器里用 Canvas 处理，不上传任何服务器，关掉页面即无痕迹。证件照、私人照片放心用。</p></div>
     <div class="feature"><div class="ico">⚡</div><h3>批量 + 打包下载</h3><p>压缩、加水印、改尺寸都支持多张批量处理，一键打包 ZIP，不用一张张点下载。</p></div>
@@ -890,6 +907,7 @@ const TOOLS=[
  {id:"ipcheck",icon:"🌐",name:"IP 检测",desc:"查出口 IP 位置、运营商与纯净度。",color:"linear-gradient(135deg,#414345,#7c5cff)",tags:["⚡ 极速","🔍 纯净度"]},
  {id:"seal",icon:"🔴",name:"印章提取",desc:"红色印章抠成透明 PNG，颜色校准、去杂色。",color:"linear-gradient(135deg,#ff5c5c,#c40000)",tags:["⚡ 极速","🎯 颜色校准"]},
  {id:"idgen",icon:"🪪",name:"地址身份生成",desc:"美/日/英/德/法/新加坡/韩国随机地址身份（测试数据）。",color:"linear-gradient(135deg,#4facfe,#7c5cff)",tags:["⚡ 极速","🌍 7 国"]},
+ {id:"tempmail",icon:"📬",name:"临时邮箱",desc:"本站域名临时邮箱，收注册邮件和验证码，保留24小时。",color:"linear-gradient(135deg,#22e58a,#00a8cc)",tags:["⚡ 极速","📩 收验证码"]},
 ];
 let currentTool="cutout";
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -1190,6 +1208,7 @@ const AI_INFO={
  ipcheck:{title:"🌐 IP 检测不需要真 AI",available:false,points:["查询 IP 归属与运营商信息，纯净度为启发式判断"]},
  seal:{title:"🔴 印章提取不需要真 AI",available:false,points:["红色通道分离+颜色校准是确定性算法，极速模式本地完成，文件不上传"]},
  idgen:{title:"🪪 地址身份生成不需要真 AI",available:false,points:["本地随机生成测试数据，极速模式秒完成"]},
+ tempmail:{title:"📬 临时邮箱不需要真 AI",available:false,points:["本站域名收信，极速模式即可"]},
 };
 let pendingAiTool=null;
 function buildModeBars(){
@@ -3137,6 +3156,56 @@ $("#idgen-run").onclick=idgenGenerate;
 $("#idgen-country").addEventListener("change",idgenGenerate);
 $("#idgen-copy").onclick=()=>{navigator.clipboard.writeText(idgenText);toast("📋 已复制全部信息")};
 idgenGenerate();
+
+
+/* ===== 临时邮箱 ===== */
+const tempmail={addr:localStorage.getItem("temp-mail-addr")||"",timer:null};
+function tempmailNew(){
+ const chars="abcdefghjkmnpqrstuvwxyz23456789";
+ let name="";for(let i=0;i<10;i++)name+=chars[Math.floor(Math.random()*chars.length)];
+ tempmail.addr=name+"@19860213.xyz";
+ localStorage.setItem("temp-mail-addr",tempmail.addr);
+ tempmailRender([]);
+ $("#tempmail-meta").textContent="新邮箱已生成 ✅ 邮件保留 24 小时";
+}
+function tempmailRender(mails){
+ $("#tempmail-addr").value=tempmail.addr;
+ const box=$("#tempmail-list");
+ if(!mails.length){
+   box.innerHTML='<p class="meta">📭 收件箱为空，等待邮件中…（每 10 秒自动刷新）</p>';return;
+ }
+ box.innerHTML=mails.map((m,i)=>{
+   const code=(m.subject+" "+m.text).match(/\b\d{4,8}\b/);
+   return `<div style="border:1px solid var(--border,#333);border-radius:12px;padding:12px;margin:10px 0">
+     <p class="meta" style="font-size:15px"><b>${m.subject.replace(/</g,"&lt;")}</b></p>
+     <p class="meta">${m.from.replace(/</g,"&lt;")} · ${new Date(m.ts).toLocaleString("zh-CN")}</p>
+     ${code?`<p class="meta" style="font-size:20px;margin:8px 0">验证码：<b style="color:#22e58a;letter-spacing:2px">${code[0]}</b>
+       <button class="btn ghost" data-copy-code="${code[0]}" style="padding:4px 12px">📋 复制</button></p>`:""}
+     <p class="meta" style="white-space:pre-wrap;max-height:220px;overflow:auto">${m.text.replace(/</g,"&lt;")}</p>
+   </div>`;
+ }).join("");
+ box.querySelectorAll("[data-copy-code]").forEach(b=>b.onclick=()=>{
+   navigator.clipboard.writeText(b.dataset.copyCode);toast("📋 验证码已复制");
+ });
+}
+async function tempmailRefresh(){
+ if(!tempmail.addr)return;
+ try{
+   const resp=await fetch("/api/mail?box="+encodeURIComponent(tempmail.addr));
+   const data=await resp.json();
+   if(resp.ok)tempmailRender(data.mails||[]);
+ }catch(e){}
+}
+$("#tempmail-new").onclick=()=>{tempmailNew();tempmailRefresh()};
+$("#tempmail-copy").onclick=()=>{navigator.clipboard.writeText(tempmail.addr);toast("📋 邮箱地址已复制")};
+$("#tempmail-refresh").onclick=()=>{tempmailRefresh();toast("🔄 已刷新")};
+$("#tempmail-clear").onclick=async()=>{
+ await fetch("/api/mail?box="+encodeURIComponent(tempmail.addr),{method:"POST"});
+ tempmailRender([]);toast("🧹 收件箱已清空");
+};
+if(!tempmail.addr)tempmailNew();else tempmailRender([]);
+tempmailRefresh();
+tempmail.timer=setInterval(()=>{if(currentTool==="tempmail")tempmailRefresh()},10000);
 
 </script>
 </body>

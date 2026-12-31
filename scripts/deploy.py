@@ -155,14 +155,91 @@ export default { async fetch(request, env) {
     const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '';
     return Response.json({text});
   }
+  if (url.pathname === '/api/mail') {
+    const box = (url.searchParams.get('box')||'').toLowerCase().trim();
+    if (!/^[a-z0-9._-]{3,64}@19860213\\.xyz$/.test(box))
+      return Response.json({error:'bad_box', message:'邮箱地址不正确'}, {status:400});
+    if (!env.TEMP_MAIL) return Response.json({error:'not_configured'}, {status:501});
+    if (request.method === 'POST') { // 清空
+      const list = await env.TEMP_MAIL.list({prefix:'mail:'+box+':'});
+      for (const k of list.keys) await env.TEMP_MAIL.delete(k.name);
+      return Response.json({ok:true});
+    }
+    const list = await env.TEMP_MAIL.list({prefix:'mail:'+box+':'});
+    const mails = [];
+    for (const k of list.keys.slice(-30)) {
+      const v = await env.TEMP_MAIL.get(k.name);
+      if (v) { try { mails.push(JSON.parse(v)); } catch(e){} }
+    }
+    mails.sort((a,b)=>b.ts-a.ts);
+    return Response.json({mails}, {headers:{'Cache-Control':'no-store'}});
+  }
   if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not Found', {status:404});
   return new Response(await getHtml(), {headers: {'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless'}});
-} };
+},
+async email(message, env) {
+  try {
+    if (!env.TEMP_MAIL) return;
+    const to = (message.to||'').toLowerCase();
+    const raw = await new Response(message.raw).text();
+    const headerEnd = raw.indexOf('\\r\\n\\r\\n');
+    const head = headerEnd >= 0 ? raw.slice(0, headerEnd) : raw.slice(0, 4000);
+    let body = headerEnd >= 0 ? raw.slice(headerEnd + 4) : '';
+    const getHeader = (name) => {
+      const m = head.match(new RegExp('^' + name + ':\\s*(.+)$', 'mi'));
+      return m ? m[1].trim() : '';
+    };
+    const decodeWords = (s) => s.replace(/=\\?([^?]+)\\?([BbQq])\\?([^?]*)\\?=/g, (m, cs, enc, txt) => {
+      try {
+        if (enc.toUpperCase() === 'B') {
+          const bin = atob(txt); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+          return new TextDecoder(cs).decode(bytes);
+        }
+        const qp = txt.replace(/_/g, ' ').replace(/=([0-9A-Fa-f]{2})/g, (x, h) => String.fromCharCode(parseInt(h, 16)));
+        const bytes = Uint8Array.from(qp, c => c.charCodeAt(0));
+        return new TextDecoder(cs).decode(bytes);
+      } catch(e) { return txt; }
+    });
+    // 取 text/plain 部分（multipart 时截取）
+    const plainIdx = body.search(/Content-Type:\\s*text\\/plain/i);
+    if (plainIdx >= 0) {
+      body = body.slice(plainIdx);
+      const blank = body.indexOf('\\r\\n\\r\\n');
+      if (blank >= 0) body = body.slice(blank + 4);
+      const boundary = body.search(/\\r\\n--/);
+      if (boundary >= 0) body = body.slice(0, boundary);
+    }
+    const cte = (head + body.slice(0,0)).match(/Content-Transfer-Encoding:\\s*(\\S+)/i);
+    // 正文解码：base64 / quoted-printable 尽力而为
+    const trimmed = body.trim();
+    if (/^[A-Za-z0-9+/=\\r\\n]+$/.test(trimmed) && trimmed.length > 40 && !trimmed.includes(' ')) {
+      try {
+        const bin = atob(trimmed.replace(/\\s/g, ''));
+        body = new TextDecoder('utf-8').decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+      } catch(e) {}
+    } else if (body.includes('=')) {
+      try {
+        const qp = body.replace(/=\\r\\n/g, '').replace(/=([0-9A-Fa-f]{2})/g, (x, h) => String.fromCharCode(parseInt(h, 16)));
+        body = new TextDecoder('utf-8').decode(Uint8Array.from(qp, c => c.charCodeAt(0)));
+      } catch(e) {}
+    }
+    body = body.replace(/<[^>]+>/g, ' ').replace(/[ \\t]+/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim().slice(0, 20000);
+    const mail = {
+      from: decodeWords(getHeader('From') || message.from || ''),
+      subject: decodeWords(getHeader('Subject') || '(无主题)'),
+      text: body,
+      ts: Date.now()
+    };
+    const key = 'mail:' + to + ':' + mail.ts + ':' + Math.random().toString(36).slice(2, 8);
+    await env.TEMP_MAIL.put(key, JSON.stringify(mail), {expirationTtl: 86400});
+  } catch(e) { console.error('mail handler error', e); }
+}
+ };
 """.replace('__GZ__', gz)
 code = """
 async () => {
   const worker = %s;
-  const metadata = { main_module: "worker.js", compatibility_date: "2025-01-01" };
+  const metadata = { main_module: "worker.js", compatibility_date: "2025-01-01", bindings: [{type:"kv_namespace", name:"TEMP_MAIL", namespace_id:"1f1a6d5f2676436a92c290013d218aac"}] };
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], {type:"application/json"}));
   form.append("worker.js", new Blob([worker], {type:"application/javascript+module"}), "worker.js");
