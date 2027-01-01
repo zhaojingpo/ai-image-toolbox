@@ -158,18 +158,27 @@ export default { async fetch(request, env) {
   if (url.pathname === '/api/mail/reply' && request.method === 'POST') {
     if (!env.CLONE_PASSCODE || request.headers.get('X-Clone-Passcode') !== env.CLONE_PASSCODE)
       return Response.json({error:'unauthorized', message:'回复邮件需要访问验证码'}, {status:401});
-    if (!env.RESEND_API_KEY)
-      return Response.json({error:'not_configured', message:'发信服务尚未配置（需 Resend 密钥），暂时不能回复'}, {status:501});
+    if (!env.BREVO_API_KEY && !env.RESEND_API_KEY)
+      return Response.json({error:'not_configured', message:'发信服务尚未配置，暂时不能回复'}, {status:501});
     let body; try { body = await request.json(); } catch(e) { return Response.json({error:'bad_json'}, {status:400}); }
     const from = (body.from||'').toLowerCase().trim();
     const toRaw = (body.to||'').trim();
     const toMatch = toRaw.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/);
     if (!/^[a-z0-9._-]{2,64}@(19860213\\.xyz|19wu\\.eu\\.cc|aistore\\.eu\\.cc|cppm\\.qzz\\.io|docker\\.qzz\\.io|istoreos\\.eu\\.cc|linco\\.eu\\.cc|medsap\\.eu\\.cc|openal\\.qzz\\.io|rejoin\\.eu\\.cc|scm\\.qzz\\.io|solar\\.qzz\\.io)$/.test(from) || !toMatch || !body.text)
       return Response.json({error:'bad_params', message:'参数不正确'}, {status:400});
-    if (!from.endsWith('@19860213.xyz')) return Response.json({error:'domain_not_verified', message:'该域名暂未开通发信（Resend 免费版只验证了 19860213.xyz），回复请切换到 19860213.xyz 邮箱'}, {status:400});
-      const r = await fetch('https://api.resend.com/emails', {method:'POST',
+    const subject=(body.subject||'Re:').slice(0,200), text=String(body.text).slice(0,10000);
+    if (env.BREVO_API_KEY) {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {method:'POST',
+        headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json',Accept:'application/json'},
+        body: JSON.stringify({sender:{email:from}, to:[{email:toMatch[0]}], subject, textContent:text})});
+      const data = await r.json().catch(()=>({}));
+      if (!r.ok) return Response.json({error:'send_failed', message:data.message||'发送失败'}, {status:502});
+      return Response.json({ok:true, id:data.messageId});
+    }
+    if (!from.endsWith('@19860213.xyz')) return Response.json({error:'domain_not_verified', message:'该域名暂未开通发信，回复请切换到 19860213.xyz 邮箱'}, {status:400});
+    const r = await fetch('https://api.resend.com/emails', {method:'POST',
       headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
-      body: JSON.stringify({from, to:[toMatch[0]], subject:(body.subject||'Re:').slice(0,200), text:String(body.text).slice(0,10000)})});
+      body: JSON.stringify({from, to:[toMatch[0]], subject, text})});
     const data = await r.json().catch(()=>({}));
     if (!r.ok) return Response.json({error:'send_failed', message:data.message||'发送失败'}, {status:502});
     return Response.json({ok:true, id:data.id});
