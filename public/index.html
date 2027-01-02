@@ -3204,9 +3204,9 @@ function idgenGenerate(){
  idgenText=groups.map(g=>g[0]+"\n"+g[1].map(r=>r[0]+"："+r[1]).join("\n")).join("\n\n");
  $("#idgen-result").innerHTML=groups.map(g=>
   `<h3 style="margin:16px 0 8px">${g[0]}</h3>`+g[1].map(r=>
-   `<p class="meta" style="font-size:15px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="min-width:150px">${r[0]}：</b><span style="word-break:break-all">${r[1]}</span><button class="btn ghost idgen-field-copy" data-v="${String(r[1]).replace(/"/g,"&quot;")}" style="padding:2px 10px;font-size:12px">复制</button></p>`).join("")
+   `<p class="meta" style="font-size:15px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="min-width:150px">${r[0]}：</b><span class="idgen-val" data-v="${String(r[1]).replace(/"/g,"&quot;")}" title="点击复制" style="word-break:break-all;cursor:pointer">${r[1]}</span><button class="btn ghost idgen-field-copy" data-v="${String(r[1]).replace(/"/g,"&quot;")}" style="padding:2px 10px;font-size:12px">复制</button></p>`).join("")
  ).join("");
- $$(".idgen-field-copy").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.v);toast("📋 已复制："+b.dataset.v.slice(0,40))});
+ $$(".idgen-field-copy,.idgen-val").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.v);toast("📋 已复制："+b.dataset.v.slice(0,40))});
  $("#idgen-copy").disabled=false;$("#idgen-json").disabled=false;
  $("#idgen-meta").textContent="已生成 ✅ 随机测试数据，非真实个人信息；点任意字段旁「复制」单独复制";
 }
