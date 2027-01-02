@@ -3137,8 +3137,18 @@ const IDGEN_EXTRA={
  os:["Windows 11","macOS 15","Ubuntu 24.04","Android 15","iOS 18"],
  ua:["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36","Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15","Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"],
  secq:[["你出生的城市是？","Springfield"],["你第一只宠物的名字是？","Buddy"],["你母亲的娘家姓是？","Johnson"],["你小学的名字是？","Lincoln Elementary"]],
- cards:[["Visa（沙盒测试号）","4242 4242 4242 4242"],["Mastercard（沙盒测试号）","5555 5555 5555 4444"],["Amex（沙盒测试号）","3782 822463 10005"],["Discover（沙盒测试号）","6011 1111 1111 1117"]],
+ cards:[["Visa","4",16],["Mastercard",null,16],["Amex",null,15],["Discover",null,16]],
 };
+
+function luhnCheckDigit(num){let sum=0,alt=true;for(let i=num.length-1;i>=0;i--){let d=+num[i];if(alt){d*=2;if(d>9)d-=9}sum+=d;alt=!alt}return String((10-sum%10)%10)}
+function genTestCard(){
+ const brands=[["Visa（测试号）","4",16],["Mastercard（测试号）",String(rnd(51,55)),16],["Amex（测试号）",pick(["34","37"]),15],["Discover（测试号）",pick(["6011","65"]),16]];
+ const [type,prefix,len]=pick(brands);
+ let num=prefix;while(num.length<len-1)num+=rnd(0,9);
+ num+=luhnCheckDigit(num);
+ const grouped=len===15?num.slice(0,4)+" "+num.slice(4,10)+" "+num.slice(10):num.replace(/(.{4})/g,"$1 ").trim();
+ return [type,grouped];
+}
 let idgenData={};
 function idgenGenerate(){
  const code=$("#idgen-country").value,c=IDGEN[code],x=IDGEN_EXTRA;
@@ -3159,7 +3169,7 @@ function idgenGenerate(){
  const username=emailBase.replace(".","_");
  const pwChars="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%";
  let password="";for(let i=0;i<14;i++)password+=pwChars[Math.floor(Math.random()*pwChars.length)];
- const [cardType,cardNo]=pick(x.cards);
+ const [cardType,cardNo]=genTestCard();
  const [secQ,secA]=pick(x.secq);
  const guid="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return (ch==="x"?r:(r&0x3|0x8)).toString(16)});
  const groups=[
