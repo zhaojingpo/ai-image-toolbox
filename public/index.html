@@ -810,7 +810,7 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
   <!-- 21 地址身份生成 -->
   <section class="panel" id="panel-idgen">
     <div class="panel-head"><h2>各国地址<span class="grad">身份生成</span></h2><span class="chip">本地随机生成</span>
-      <p>一键生成美国、日本、英国、德国、法国、新加坡、韩国的随机姓名、地址、电话、邮箱等测试数据，适合开发测试、表单填充演示。</p></div>
+      <p>一键生成美国、日本、英国、德国、法国、新加坡、韩国的随机姓名、地址、电话、邮箱等测试数据，含基本资料、就业、信用卡沙盒测试号、账号等完整字段，适合开发测试、表单填充演示。参考 addrmint.com 的字段组织。</p></div>
     <div class="controls">
       <label class="field">国家/地区<select id="idgen-country">
         <option value="us">🇺🇸 美国</option><option value="jp">🇯🇵 日本</option>
@@ -822,6 +822,7 @@ textarea.tts-text:focus{outline:none;border-color:var(--violet)}
     <div class="actions">
       <button class="btn" id="idgen-run">🎲 重新生成</button>
       <button class="btn ghost" id="idgen-copy" disabled>📋 复制全部</button>
+      <button class="btn ghost" id="idgen-json" disabled>⬇ 导出 JSON</button>
       <span class="meta" id="idgen-meta"></span>
     </div>
     <div id="idgen-result" style="margin-top:14px"></div>
@@ -3126,8 +3127,21 @@ const IDGEN={
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 let idgenText="";
+const IDGEN_EXTRA={
+ jobs:["软件工程师","产品经理","教师","护士","销售代表","会计","设计师","运营专员","行政助理","市场专员","数据分析师","客服主管"],
+ companies:["NovaTech","BluePeak","Sunrise Group","Pioneer Labs","GreenField","Harbor Media","Vertex Solutions","BrightPath"],
+ sizes:["1-10 人","11-50 人","51-200 人","201-500 人","501-1000 人","1000+ 人"],
+ edu:["高中","大专","本科","硕士","博士"],
+ hair:["黑色","棕色","金色","红色","灰色"],
+ blood:["A+","A-","B+","B-","AB+","AB-","O+","O-"],
+ os:["Windows 11","macOS 15","Ubuntu 24.04","Android 15","iOS 18"],
+ ua:["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36","Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15","Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"],
+ secq:[["你出生的城市是？","Springfield"],["你第一只宠物的名字是？","Buddy"],["你母亲的娘家姓是？","Johnson"],["你小学的名字是？","Lincoln Elementary"]],
+ cards:[["Visa（沙盒测试号）","4242 4242 4242 4242"],["Mastercard（沙盒测试号）","5555 5555 5555 4444"],["Amex（沙盒测试号）","3782 822463 10005"],["Discover（沙盒测试号）","6011 1111 1111 1117"]],
+};
+let idgenData={};
 function idgenGenerate(){
- const code=$("#idgen-country").value,c=IDGEN[code];
+ const code=$("#idgen-country").value,c=IDGEN[code],x=IDGEN_EXTRA;
  const female=Math.random()<0.5;
  const first=pick(female?c.female:c.male),last=pick(c.last);
  const name=(code==="jp"||code==="kr")?last+first:first+" "+last;
@@ -3141,23 +3155,55 @@ function idgenGenerate(){
  else if(code==="kr")address=`${city} ${region} ${street} ${streetNo} (${zip})`;
  else if(code==="sg")address=`${streetNo} ${street}, Singapore ${zip}`;
  else address=`${streetNo} ${street}, ${city}${region?", "+region:""} ${zip}`;
- const email=(first+"."+last).toLowerCase().replace(/[^a-z.]/g,"")||"user";
- const rows=[
-  ["国家/地区",c.label],["姓名",name],["性别",female?"女":"男"],
-  ["出生日期",`${dob}（${age} 岁）`],["地址",address],
-  ["邮编",zip],["电话",c.phone()],
-  ["邮箱",`${email}${rnd(10,99)}@example.com`],
-  [c.idLabel,c.id()],
+ const emailBase=((first+"."+last).toLowerCase().replace(/[^a-z.]/g,"")||"user")+rnd(10,99);
+ const username=emailBase.replace(".","_");
+ const pwChars="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%";
+ let password="";for(let i=0;i<14;i++)password+=pwChars[Math.floor(Math.random()*pwChars.length)];
+ const [cardType,cardNo]=pick(x.cards);
+ const [secQ,secA]=pick(x.secq);
+ const guid="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return (ch==="x"?r:(r&0x3|0x8)).toString(16)});
+ const groups=[
+  ["👤 基本资料",[
+   ["国家/地区",c.label],["全名",name],["性别",female?"女":"男"],
+   ["称谓 Title",female?pick(["Ms.","Mrs.","Miss","Dr."]):pick(["Mr.","Dr."])],
+   ["出生日期",`${dob}（${age} 岁）`],["头发颜色",pick(x.hair)],
+   ["街道",`${streetNo} ${street}`],["完整地址",address],
+   ["城市",city],["州/地区",region||"—"],["邮编",zip],
+   ["电话号码",c.phone()],["传真",c.phone()],
+   ["邮箱",`${emailBase}@example.com`],
+  ]],
+  ["💼 就业 & 信用卡（测试）",[
+   ["信用卡类型",cardType],["信用卡号",cardNo],
+   ["CVV2",String(rnd(100,999))],
+   ["过期时间",`${String(rnd(1,12)).padStart(2,"0")}/${rnd(27,32)}`],
+   ["职业",pick(x.jobs)],["公司名称",pick(x.companies)],
+   ["公司规模",pick(x.sizes)],["就业状态",pick(["全职","全职","全职","兼职","自由职业"])],
+   ["月薪（测试）","$"+rnd(2500,15000).toLocaleString()],
+   [c.idLabel,c.id()],
+  ]],
+  ["🧩 更多资料",[
+   ["用户名",username],["密码（随机生成）",password],
+   ["身高",(female?rnd(150,175):rnd(162,192))+" cm"],["体重",(female?rnd(45,75):rnd(55,95))+" kg"],
+   ["血型",pick(x.blood)],["教育背景",pick(x.edu)],
+   ["操作系统",pick(x.os)],["浏览器 UA",pick(x.ua)],
+   ["GUID",guid],["个人主页",`https://example.com/${username}`],
+   ["安全问题",secQ],["问题答案",secA],
+  ]],
  ];
- idgenText=rows.map(r=>r[0]+"："+r[1]).join("\n");
- $("#idgen-result").innerHTML=rows.map(r=>
-   `<p class="meta" style="font-size:15px;margin:7px 0"><b>${r[0]}：</b>${r[1]}</p>`).join("");
- $("#idgen-copy").disabled=false;
- $("#idgen-meta").textContent="已生成 ✅ 随机测试数据，非真实个人信息";
+ idgenData={};groups.forEach(g=>g[1].forEach(r=>idgenData[r[0]]=r[1]));
+ idgenText=groups.map(g=>g[0]+"\n"+g[1].map(r=>r[0]+"："+r[1]).join("\n")).join("\n\n");
+ $("#idgen-result").innerHTML=groups.map(g=>
+  `<h3 style="margin:16px 0 8px">${g[0]}</h3>`+g[1].map(r=>
+   `<p class="meta" style="font-size:15px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="min-width:150px">${r[0]}：</b><span style="word-break:break-all">${r[1]}</span><button class="btn ghost idgen-field-copy" data-v="${String(r[1]).replace(/"/g,"&quot;")}" style="padding:2px 10px;font-size:12px">复制</button></p>`).join("")
+ ).join("");
+ $$(".idgen-field-copy").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.v);toast("📋 已复制："+b.dataset.v.slice(0,40))});
+ $("#idgen-copy").disabled=false;$("#idgen-json").disabled=false;
+ $("#idgen-meta").textContent="已生成 ✅ 随机测试数据，非真实个人信息；点任意字段旁「复制」单独复制";
 }
 $("#idgen-run").onclick=idgenGenerate;
 $("#idgen-country").addEventListener("change",idgenGenerate);
 $("#idgen-copy").onclick=()=>{navigator.clipboard.writeText(idgenText);toast("📋 已复制全部信息")};
+$("#idgen-json").onclick=()=>{downloadBlob(new Blob([JSON.stringify(idgenData,null,2)],{type:"application/json"}),"identity-test-data.json")};
 idgenGenerate();
 
 
